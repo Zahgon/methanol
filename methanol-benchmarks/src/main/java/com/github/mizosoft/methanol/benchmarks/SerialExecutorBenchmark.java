@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.benchmarks;
 
 import com.github.mizosoft.methanol.internal.concurrent.SerialExecutor;
@@ -50,79 +49,63 @@ import org.openjdk.jmh.runner.options.OptionsBuilder;
 @OutputTimeUnit(TimeUnit.MILLISECONDS)
 @BenchmarkMode(Mode.Throughput)
 public class SerialExecutorBenchmark {
-  private final ExecutorService delegate = Executors.newCachedThreadPool();
-  private final SerialExecutor executor = new SerialExecutor(delegate);
 
-  @TearDown
-  public void tearDown() throws InterruptedException {
-    delegate.shutdown();
-    if (!delegate.awaitTermination(TestUtils.TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
-      throw new RuntimeException("timed out while waiting for termination");
+    private final ExecutorService delegate = Executors.newCachedThreadPool();
+
+    private final SerialExecutor executor = new SerialExecutor(delegate);
+
+    @TearDown
+    public void tearDown() throws InterruptedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Benchmark
-  @Threads(1)
-  public int execute_1thread(PhaserState state) {
-    executor.execute(state.phaser::arrive);
-    return state.phaser.arriveAndAwaitAdvance();
-  }
-
-  @Benchmark
-  @Threads(2)
-  public int execute_2thread(PhaserState state) {
-    executor.execute(state.phaser::arrive);
-    return state.phaser.arriveAndAwaitAdvance();
-  }
-
-  @Benchmark
-  @Threads(4)
-  public int execute_4threads(PhaserState state) {
-    executor.execute(state.phaser::arrive);
-    return state.phaser.arriveAndAwaitAdvance();
-  }
-
-  @Benchmark
-  @Threads(8)
-  public int execute_8threads(PhaserState state) {
-    executor.execute(state.phaser::arrive);
-    return state.phaser.arriveAndAwaitAdvance();
-  }
-
-  @Benchmark
-  @Threads(Threads.MAX)
-  public void bulkExecute(PhaserState phaserState, Counter counter) {
-    counter.val = 0;
-    int iterations = 100;
-    for (int i = 0; i < iterations; i++) {
-      executor.execute(counter::incr);
+    @Benchmark
+    @Threads(1)
+    public int execute_1thread(PhaserState state) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    executor.execute(phaserState.phaser::arrive);
-    phaserState.phaser.arriveAndAwaitAdvance();
-    if (counter.val != iterations) {
-      throw new AssertionError("expected: " + iterations + ", actual: " + counter.val);
+
+    @Benchmark
+    @Threads(2)
+    public int execute_2thread(PhaserState state) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @State(Scope.Thread)
-  public static class PhaserState {
-    final Phaser phaser = new Phaser(2);
-  }
-
-  @State(Scope.Thread)
-  public static class Counter {
-    int val;
-
-    void incr() {
-      val++;
+    @Benchmark
+    @Threads(4)
+    public int execute_4threads(PhaserState state) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  public static void main(String[] args) throws RunnerException {
-    var builder =
-        new OptionsBuilder()
-            .include(SerialExecutorBenchmark.class.getSimpleName())
-            .shouldFailOnError(true);
-    new Runner(builder.build()).run();
-  }
+    @Benchmark
+    @Threads(8)
+    public int execute_8threads(PhaserState state) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Benchmark
+    @Threads(Threads.MAX)
+    public void bulkExecute(PhaserState phaserState, Counter counter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @State(Scope.Thread)
+    public static class PhaserState {
+
+        final Phaser phaser = new Phaser(2);
+    }
+
+    @State(Scope.Thread)
+    public static class Counter {
+
+        int val;
+
+        void incr() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    public static void main(String[] args) throws RunnerException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

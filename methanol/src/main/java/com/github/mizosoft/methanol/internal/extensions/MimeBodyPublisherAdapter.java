@@ -19,26 +19,24 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.extensions;
 
 import static java.util.Objects.requireNonNull;
-
 import com.github.mizosoft.methanol.MediaType;
 import com.github.mizosoft.methanol.MimeBodyPublisher;
 import java.net.http.HttpRequest.BodyPublisher;
 
-public final class MimeBodyPublisherAdapter extends ForwardingBodyPublisher
-    implements MimeBodyPublisher {
-  private final MediaType mediaType;
+public final class MimeBodyPublisherAdapter extends ForwardingBodyPublisher implements MimeBodyPublisher {
 
-  public MimeBodyPublisherAdapter(BodyPublisher upstream, MediaType mediaType) {
-    super(upstream);
-    this.mediaType = requireNonNull(mediaType);
-  }
+    private final MediaType mediaType;
 
-  @Override
-  public MediaType mediaType() {
-    return mediaType;
-  }
+    public MimeBodyPublisherAdapter(BodyPublisher upstream, MediaType mediaType) {
+        super(upstream);
+        this.mediaType = requireNonNull(mediaType);
+    }
+
+    @Override
+    public MediaType mediaType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

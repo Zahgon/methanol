@@ -19,11 +19,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.cache;
 
 import static java.util.Objects.requireNonNull;
-
 import com.github.mizosoft.methanol.ResponseBuilder;
 import com.github.mizosoft.methanol.TrackedResponse;
 import com.github.mizosoft.methanol.internal.extensions.Handlers;
@@ -35,23 +33,20 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.Flow.Publisher;
 
 abstract class PublisherResponse extends RawResponse {
-  final Publisher<List<ByteBuffer>> publisher;
 
-  PublisherResponse(TrackedResponse<?> response, Publisher<List<ByteBuffer>> publisher) {
-    super(dropBody(response));
-    this.publisher = requireNonNull(publisher);
-  }
+    final Publisher<List<ByteBuffer>> publisher;
 
-  @Override
-  public <T> CompletableFuture<TrackedResponse<T>> handleAsync(
-      BodyHandler<T> handler, Executor executor) {
-    return Handlers.handleAsync(response, publisher, handler, executor)
-        .thenApply(response -> (TrackedResponse<T>) response);
-  }
+    PublisherResponse(TrackedResponse<?> response, Publisher<List<ByteBuffer>> publisher) {
+        super(dropBody(response));
+        this.publisher = requireNonNull(publisher);
+    }
 
-  private static TrackedResponse<?> dropBody(TrackedResponse<?> response) {
-    return response.body() != null
-        ? ResponseBuilder.from(response).dropBody().buildTrackedResponse()
-        : response;
-  }
+    @Override
+    public <T> CompletableFuture<TrackedResponse<T>> handleAsync(BodyHandler<T> handler, Executor executor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private static TrackedResponse<?> dropBody(TrackedResponse<?> response) {
+        return response.body() != null ? ResponseBuilder.from(response).dropBody().buildTrackedResponse() : response;
+    }
 }

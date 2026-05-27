@@ -19,11 +19,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.extensions;
 
 import static java.util.Objects.requireNonNull;
-
 import com.github.mizosoft.methanol.internal.Utils;
 import com.github.mizosoft.methanol.internal.flow.FlowSupport;
 import com.github.mizosoft.methanol.internal.flow.Prefetcher;
@@ -60,228 +58,200 @@ import org.checkerframework.checker.nullness.qual.Nullable;
  * even if some bytes were available.
  */
 public final class ByteChannelBodySubscriber implements BodySubscriber<ReadableByteChannel> {
-  private static final ByteBuffer TOMBSTONE = ByteBuffer.allocate(0);
-  private static final List<ByteBuffer> TOMBSTONE_LIST = List.of(TOMBSTONE);
 
-  private static final VarHandle PENDING_EXCEPTION;
+    private static final ByteBuffer TOMBSTONE = ByteBuffer.allocate(0);
 
-  static {
-    try {
-      PENDING_EXCEPTION =
-          MethodHandles.lookup().findVarHandle(Channel.class, "pendingException", Throwable.class);
-    } catch (NoSuchFieldException | IllegalAccessException e) {
-      throw new ExceptionInInitializerError(e);
-    }
-  }
+    private static final List<ByteBuffer> TOMBSTONE_LIST = List.of(TOMBSTONE);
 
-  private final Upstream upstream = new Upstream();
-  private final Prefetcher prefetcher = new Prefetcher();
-  private final Channel channel = new Channel(FlowSupport.prefetch());
+    private static final VarHandle PENDING_EXCEPTION;
 
-  public ByteChannelBodySubscriber() {}
-
-  @Override
-  public CompletionStage<ReadableByteChannel> getBody() {
-    return CompletableFuture.completedFuture(channel);
-  }
-
-  @Override
-  public void onSubscribe(Subscription subscription) {
-    requireNonNull(subscription);
-    if (upstream.setOrCancel(subscription)) {
-      // Prefetcher::initialize is synchronized with Prefetcher::update by the fact that onSubscribe
-      // happens-before channel::receive, and channel::receive happens-before prefetcher::update.
-      prefetcher.initialize(upstream);
-    }
-  }
-
-  @Override
-  public void onNext(List<ByteBuffer> item) {
-    requireNonNull(item);
-    if (upstream.isCancelled()) {
-      return;
-    }
-
-    if (channel.receive(item) == ReceiveResult.OVERFLOWED) {
-      upstream.cancel();
-      channel.receiveCompletion(new IllegalStateException("Getting more items than requested"));
-    }
-  }
-
-  @Override
-  public void onError(Throwable throwable) {
-    requireNonNull(throwable);
-    upstream.clear();
-    channel.receiveCompletion(throwable);
-  }
-
-  @Override
-  public void onComplete() {
-    upstream.clear();
-    channel.receiveCompletion(null);
-  }
-
-  enum ReceiveResult {
-    CLOSED,
-    OVERFLOWED,
-    RECEIVED
-  }
-
-  private static final class ConsumedPendingException extends Exception {
-    @SuppressWarnings("StaticAssignmentOfThrowable") // Not thrown, just used for CAS control.
-    static final ConsumedPendingException INSTANCE = new ConsumedPendingException();
-
-    private ConsumedPendingException() {
-      super("", null, false, false);
-    }
-  }
-
-  @SuppressWarnings("ReferenceEquality") // ByteBuffer sentinel values.
-  private final class Channel extends AbstractInterruptibleChannel implements ReadableByteChannel {
-    private final Lock readLock = new ReentrantLock();
-    private final Deque<ByteBuffer> polledBuffers = new ArrayDeque<>();
-    private final BlockingQueue<List<ByteBuffer>> readQueue;
-
-    @SuppressWarnings("unused") // VarHandle indirection.
-    private volatile @MonotonicNonNull Throwable pendingException;
-
-    Channel(int capacity) {
-      readQueue = new ArrayBlockingQueue<>(capacity + 1); // Make room for TOMBSTONE_LIST.
-    }
-
-    ReceiveResult receive(List<ByteBuffer> buffers) {
-      if (!isOpen()) {
-        return ReceiveResult.CLOSED;
-      }
-      if (readQueue.remainingCapacity() <= 1) { // Must have room for TOMBSTONE_LIST.
-        return ReceiveResult.OVERFLOWED;
-      }
-      readQueue.add(buffers);
-      return ReceiveResult.RECEIVED;
-    }
-
-    void receiveCompletion(@Nullable Throwable exception) {
-      if (exception != null) {
-        if (PENDING_EXCEPTION.compareAndSet(this, null, exception)) {
-          readQueue.clear();
-        } else {
-          FlowSupport.onDroppedException(exception);
-        }
-      }
-      readQueue.add(TOMBSTONE_LIST);
-    }
-
-    @Override
-    public int read(ByteBuffer dst) throws IOException {
-      requireOpen();
-      throwIfPending();
-      readLock.lock();
-      try {
-        return readBytes(dst);
-      } finally {
-        readLock.unlock();
-      }
-    }
-
-    private void requireOpen() throws IOException {
-      if (!isOpen()) {
-        throw new ClosedChannelException();
-      }
-    }
-
-    private void throwIfPending() throws IOException {
-      var exception = pendingException;
-      if (exception != null && exception != ConsumedPendingException.INSTANCE) {
-        throw new IOException("Upstream error", exception);
-      }
-    }
-
-    @GuardedBy("readLock")
-    private int readBytes(ByteBuffer dst) throws IOException {
-      int read = 0;
-      try {
-        begin();
-        while (dst.hasRemaining() && isOpen()) {
-          ByteBuffer next;
-          if (read <= 0) {
-            next = takeNext();
-          } else if ((next = pollNext()) == null) {
-            break;
-          }
-          throwIfPending();
-          if (next == TOMBSTONE) {
-            // Only expose EOF if no bytes were read.
-            if (read == 0) {
-              read = -1;
-            }
-            break;
-          } else {
-            read += Utils.copyRemaining(next, dst);
-          }
-        }
-      } finally {
-        end(read > 0);
-      }
-      return read;
-    }
-
-    @GuardedBy("readLock")
-    private @Nullable ByteBuffer pollNext() {
-      ByteBuffer next;
-      while ((next = nextPolled()) == null) {
-        var buffers = readQueue.poll();
-        if (buffers == null) {
-          return null;
-        }
-        polledBuffers.addAll(buffers);
-        updatePrefetcher();
-      }
-      return next;
-    }
-
-    @GuardedBy("readLock")
-    private ByteBuffer takeNext() throws ClosedByInterruptException {
-      ByteBuffer next;
-      while ((next = nextPolled()) == null) {
+    static {
         try {
-          var buffers = readQueue.take();
-          polledBuffers.addAll(buffers);
-          updatePrefetcher();
-        } catch (InterruptedException e) {
-          Thread.currentThread().interrupt(); // Assert interruption status.
-          throw new ClosedByInterruptException();
+            PENDING_EXCEPTION = MethodHandles.lookup().findVarHandle(Channel.class, "pendingException", Throwable.class);
+        } catch (NoSuchFieldException | IllegalAccessException e) {
+            throw new ExceptionInInitializerError(e);
         }
-      }
-      return next;
     }
 
-    @GuardedBy("readLock")
-    private @Nullable ByteBuffer nextPolled() {
-      ByteBuffer next;
-      while ((next = polledBuffers.peek()) != null) {
-        if (next.hasRemaining() || next == TOMBSTONE) {
-          return next;
-        }
-        polledBuffers.poll(); // Consume.
-      }
-      return null;
-    }
+    private final Upstream upstream = new Upstream();
 
-    @GuardedBy("readLock")
-    void updatePrefetcher() {
-      prefetcher.update(upstream);
+    private final Prefetcher prefetcher = new Prefetcher();
+
+    private final Channel channel = new Channel(FlowSupport.prefetch());
+
+    public ByteChannelBodySubscriber() {
     }
 
     @Override
-    protected void implCloseChannel() {
-      upstream.cancel();
-      readQueue.clear();
-      var exception =
-          (Throwable) PENDING_EXCEPTION.getAndSet(this, ConsumedPendingException.INSTANCE);
-      if (exception != null && exception != ConsumedPendingException.INSTANCE) {
-        FlowSupport.onDroppedException(exception);
-      }
-      readQueue.add(TOMBSTONE_LIST);
+    public CompletionStage<ReadableByteChannel> getBody() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Override
+    public void onSubscribe(Subscription subscription) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void onNext(List<ByteBuffer> item) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void onError(Throwable throwable) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void onComplete() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    enum ReceiveResult {
+
+        CLOSED, OVERFLOWED, RECEIVED
+    }
+
+    private static final class ConsumedPendingException extends Exception {
+
+        // Not thrown, just used for CAS control.
+        @SuppressWarnings("StaticAssignmentOfThrowable")
+        static final ConsumedPendingException INSTANCE = new ConsumedPendingException();
+
+        private ConsumedPendingException() {
+            super("", null, false, false);
+        }
+    }
+
+    // ByteBuffer sentinel values.
+    @SuppressWarnings("ReferenceEquality")
+    private final class Channel extends AbstractInterruptibleChannel implements ReadableByteChannel {
+
+        private final Lock readLock = new ReentrantLock();
+
+        private final Deque<ByteBuffer> polledBuffers = new ArrayDeque<>();
+
+        private final BlockingQueue<List<ByteBuffer>> readQueue;
+
+        // VarHandle indirection.
+        @SuppressWarnings("unused")
+        @MonotonicNonNull
+        private volatile Throwable pendingException;
+
+        Channel(int capacity) {
+            // Make room for TOMBSTONE_LIST.
+            readQueue = new ArrayBlockingQueue<>(capacity + 1);
+        }
+
+        ReceiveResult receive(List<ByteBuffer> buffers) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        void receiveCompletion(@Nullable Throwable exception) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public int read(ByteBuffer dst) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        private void requireOpen() throws IOException {
+            if (!isOpen()) {
+                throw new ClosedChannelException();
+            }
+        }
+
+        private void throwIfPending() throws IOException {
+            var exception = pendingException;
+            if (exception != null && exception != ConsumedPendingException.INSTANCE) {
+                throw new IOException("Upstream error", exception);
+            }
+        }
+
+        @GuardedBy("readLock")
+        private int readBytes(ByteBuffer dst) throws IOException {
+            int read = 0;
+            try {
+                begin();
+                while (dst.hasRemaining() && isOpen()) {
+                    ByteBuffer next;
+                    if (read <= 0) {
+                        next = takeNext();
+                    } else if ((next = pollNext()) == null) {
+                        break;
+                    }
+                    throwIfPending();
+                    if (next == TOMBSTONE) {
+                        // Only expose EOF if no bytes were read.
+                        if (read == 0) {
+                            read = -1;
+                        }
+                        break;
+                    } else {
+                        read += Utils.copyRemaining(next, dst);
+                    }
+                }
+            } finally {
+                end(read > 0);
+            }
+            return read;
+        }
+
+        @GuardedBy("readLock")
+        @Nullable
+        private ByteBuffer pollNext() {
+            ByteBuffer next;
+            while ((next = nextPolled()) == null) {
+                var buffers = readQueue.poll();
+                if (buffers == null) {
+                    return null;
+                }
+                polledBuffers.addAll(buffers);
+                updatePrefetcher();
+            }
+            return next;
+        }
+
+        @GuardedBy("readLock")
+        private ByteBuffer takeNext() throws ClosedByInterruptException {
+            ByteBuffer next;
+            while ((next = nextPolled()) == null) {
+                try {
+                    var buffers = readQueue.take();
+                    polledBuffers.addAll(buffers);
+                    updatePrefetcher();
+                } catch (InterruptedException e) {
+                    // Assert interruption status.
+                    Thread.currentThread().interrupt();
+                    throw new ClosedByInterruptException();
+                }
+            }
+            return next;
+        }
+
+        @GuardedBy("readLock")
+        @Nullable
+        private ByteBuffer nextPolled() {
+            ByteBuffer next;
+            while ((next = polledBuffers.peek()) != null) {
+                if (next.hasRemaining() || next == TOMBSTONE) {
+                    return next;
+                }
+                // Consume.
+                polledBuffers.poll();
+            }
+            return null;
+        }
+
+        @GuardedBy("readLock")
+        void updatePrefetcher() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        protected void implCloseChannel() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

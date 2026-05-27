@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.flow;
 
 import static com.github.mizosoft.methanol.internal.Validate.requireArgument;
@@ -35,45 +34,41 @@ import static com.github.mizosoft.methanol.internal.Validate.requireArgument;
  * {@link #update(Upstream)} are not interleaved and are properly synchronized.
  */
 public final class Prefetcher {
-  private final int prefetch;
-  private final int consumedLimit;
-  private int consumed;
 
-  public Prefetcher() {
-    this(FlowSupport.prefetch(), FlowSupport.prefetchThreshold());
-  }
+    private final int prefetch;
 
-  public Prefetcher(int prefetch, int prefetchThreshold) {
-    requireArgument(
-        prefetch > 0 && prefetchThreshold >= 0 && prefetchThreshold <= prefetch,
-        "Illegal prefetch and/or prefetchThreshold");
-    this.prefetch = prefetch;
-    this.consumedLimit = prefetch - prefetchThreshold;
-  }
+    private final int consumedLimit;
 
-  public void initialize(Upstream upstream) {
-    upstream.request(prefetch);
-  }
+    private int consumed;
 
-  public void update(Upstream upstream) {
-    int c = ++consumed;
-    if (c >= consumedLimit) {
-      consumed = 0;
-      upstream.request(c);
+    public Prefetcher() {
+        this(FlowSupport.prefetch(), FlowSupport.prefetchThreshold());
     }
-  }
 
-  // For testing.
+    public Prefetcher(int prefetch, int prefetchThreshold) {
+        requireArgument(prefetch > 0 && prefetchThreshold >= 0 && prefetchThreshold <= prefetch, "Illegal prefetch and/or prefetchThreshold");
+        this.prefetch = prefetch;
+        this.consumedLimit = prefetch - prefetchThreshold;
+    }
 
-  int prefetch() {
-    return prefetch;
-  }
+    public void initialize(Upstream upstream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  int prefetchThreshold() {
-    return prefetch - consumedLimit;
-  }
+    public void update(Upstream upstream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  int currentWindow() {
-    return prefetch - consumed;
-  }
+    // For testing.
+    int prefetch() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    int prefetchThreshold() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    int currentWindow() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

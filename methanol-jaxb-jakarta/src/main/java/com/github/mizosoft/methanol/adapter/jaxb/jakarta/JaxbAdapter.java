@@ -19,11 +19,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.adapter.jaxb.jakarta;
 
 import static java.util.Objects.requireNonNull;
-
 import com.github.mizosoft.methanol.MediaType;
 import com.github.mizosoft.methanol.TypeRef;
 import com.github.mizosoft.methanol.adapter.AbstractBodyAdapter;
@@ -46,95 +44,63 @@ import java.util.function.Supplier;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 abstract class JaxbAdapter extends AbstractBodyAdapter {
-  final JaxbBindingFactory jaxbFactory;
 
-  JaxbAdapter(JaxbBindingFactory jaxbFactory) {
-    super(MediaType.APPLICATION_XML, MediaType.TEXT_XML);
-    this.jaxbFactory = requireNonNull(jaxbFactory);
-  }
+    final JaxbBindingFactory jaxbFactory;
 
-  @Override
-  public boolean supportsType(TypeRef<?> typeRef) {
-    var rawType = typeRef.rawType();
-    return rawType.isAnnotationPresent(XmlRootElement.class)
-        || rawType.isAnnotationPresent(XmlType.class)
-        || rawType.isAnnotationPresent(XmlEnum.class);
-  }
-
-  static final class Encoder extends JaxbAdapter implements BaseEncoder {
-    Encoder(JaxbBindingFactory factory) {
-      super(factory);
+    JaxbAdapter(JaxbBindingFactory jaxbFactory) {
+        super(MediaType.APPLICATION_XML, MediaType.TEXT_XML);
+        this.jaxbFactory = requireNonNull(jaxbFactory);
     }
 
     @Override
-    public <T> BodyPublisher toBody(T value, TypeRef<T> typeRef, Hints hints) {
-      requireSupport(typeRef, hints);
-      var buffer = new ByteArrayOutputStream();
-      try {
-        var marshaller = jaxbFactory.createMarshaller(typeRef.rawType());
-        marshaller.setProperty(
-            Marshaller.JAXB_ENCODING, hints.mediaTypeOrAny().charsetOrUtf8().name());
-        marshaller.marshal(value, buffer);
-      } catch (JAXBException e) {
-        throw new UncheckedJaxbException(e);
-      }
-      return attachMediaType(
-          BodyPublishers.ofByteArray(buffer.toByteArray()), hints.mediaTypeOrAny());
-    }
-  }
-
-  static final class Decoder extends JaxbAdapter implements BaseDecoder {
-    Decoder(JaxbBindingFactory factory) {
-      super(factory);
+    public boolean supportsType(TypeRef<?> typeRef) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @Override
-    public <T> BodySubscriber<T> toObject(TypeRef<T> typeRef, Hints hints) {
-      requireSupport(typeRef, hints);
-      var unmarshaller = createUnmarshallerUnchecked(typeRef.rawType());
-      return BodySubscribers.mapping(
-          BodySubscribers.ofByteArray(),
-          bytes ->
-              typeRef.uncheckedCast(
-                  unmarshalValue(
-                      typeRef,
-                      unmarshaller,
-                      new ByteArrayInputStream(bytes),
-                      hints.mediaTypeOrAny().charset().orElse(null))));
+    static final class Encoder extends JaxbAdapter implements BaseEncoder {
+
+        Encoder(JaxbBindingFactory factory) {
+            super(factory);
+        }
+
+        @Override
+        public <T> BodyPublisher toBody(T value, TypeRef<T> typeRef, Hints hints) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    @Override
-    public <T> BodySubscriber<Supplier<T>> toDeferredObject(TypeRef<T> typeRef, Hints hints) {
-      requireSupport(typeRef, hints);
-      var unmarshaller = createUnmarshallerUnchecked(typeRef.rawType());
-      return BodySubscribers.mapping(
-          BodySubscribers.ofInputStream(),
-          in ->
-              () ->
-                  unmarshalValue(
-                      typeRef, unmarshaller, in, hints.mediaTypeOrAny().charset().orElse(null)));
-    }
+    static final class Decoder extends JaxbAdapter implements BaseDecoder {
 
-    private <T> T unmarshalValue(
-        TypeRef<T> typeRef, Unmarshaller unmarshaller, InputStream in, @Nullable Charset charset) {
-      try {
-        // If the charset is known, use it through a Reader to avoid the overhead of having to infer
-        // it  from the document.
-        return typeRef.uncheckedCast(
-            charset != null
-                ? unmarshaller.unmarshal(new InputStreamReader(in, charset))
-                : unmarshaller.unmarshal(in));
-      } catch (JAXBException e) {
-        throw new UncheckedJaxbException(e);
-      }
-    }
+        Decoder(JaxbBindingFactory factory) {
+            super(factory);
+        }
 
-    private Unmarshaller createUnmarshallerUnchecked(Class<?> elementClass) {
-      try {
-        return jaxbFactory.createUnmarshaller(elementClass);
-      } catch (JAXBException e) {
-        throw new UncheckedJaxbException(e);
-      }
+        @Override
+        public <T> BodySubscriber<T> toObject(TypeRef<T> typeRef, Hints hints) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public <T> BodySubscriber<Supplier<T>> toDeferredObject(TypeRef<T> typeRef, Hints hints) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        private <T> T unmarshalValue(TypeRef<T> typeRef, Unmarshaller unmarshaller, InputStream in, @Nullable Charset charset) {
+            try {
+                // If the charset is known, use it through a Reader to avoid the overhead of having to infer
+                // it  from the document.
+                return typeRef.uncheckedCast(charset != null ? unmarshaller.unmarshal(new InputStreamReader(in, charset)) : unmarshaller.unmarshal(in));
+            } catch (JAXBException e) {
+                throw new UncheckedJaxbException(e);
+            }
+        }
+
+        private Unmarshaller createUnmarshallerUnchecked(Class<?> elementClass) {
+            try {
+                return jaxbFactory.createUnmarshaller(elementClass);
+            } catch (JAXBException e) {
+                throw new UncheckedJaxbException(e);
+            }
+        }
     }
-  }
 }

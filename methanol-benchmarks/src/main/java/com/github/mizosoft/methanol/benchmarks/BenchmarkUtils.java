@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.benchmarks;
 
 import java.io.ByteArrayInputStream;
@@ -30,23 +29,14 @@ import java.util.zip.DeflaterInputStream;
 import java.util.zip.GZIPOutputStream;
 
 public class BenchmarkUtils {
-  public static final int N_CPU = Runtime.getRuntime().availableProcessors();
 
-  public static byte[] gzip(byte[] data) {
-    var outBuff = new ByteArrayOutputStream();
-    try (var gzOut = new GZIPOutputStream(outBuff)) {
-      gzOut.write(data);
-    } catch (IOException ioe) {
-      throw new AssertionError(ioe);
-    }
-    return outBuff.toByteArray();
-  }
+    public static final int N_CPU = Runtime.getRuntime().availableProcessors();
 
-  public static byte[] deflate(byte[] data) {
-    try {
-      return new DeflaterInputStream(new ByteArrayInputStream(data)).readAllBytes();
-    } catch (IOException ioe) {
-      throw new UncheckedIOException(ioe);
+    public static byte[] gzip(byte[] data) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    public static byte[] deflate(byte[] data) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

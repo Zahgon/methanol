@@ -19,11 +19,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.benchmarks;
 
 import static com.github.mizosoft.methanol.benchmarks.BenchmarkUtils.N_CPU;
-
 import com.github.mizosoft.methanol.testing.TestUtils;
 import java.io.IOException;
 import java.net.http.HttpClient;
@@ -39,28 +37,27 @@ import org.openjdk.jmh.annotations.TearDown;
 
 @State(Scope.Benchmark)
 public class ClientServerLifecycle {
-  public @MonotonicNonNull MockWebServer server;
-  public @MonotonicNonNull HttpClient client;
-  public @MonotonicNonNull HttpRequest defaultGet;
 
-  @Setup
-  public void setUpClientServer() throws IOException {
-    server = new MockWebServer();
-    configureServer(server);
-    server.start();
-    client =
-        HttpClient.newBuilder()
-            .executor(Executors.newFixedThreadPool(N_CPU))
-            .version(Version.HTTP_1_1)
-            .build();
-    defaultGet = HttpRequest.newBuilder(server.url("/").uri()).build();
-  }
+    @MonotonicNonNull
+    public MockWebServer server;
 
-  @TearDown
-  public void tearDownClientServer() {
-    server.close();
-    client.executor().ifPresent(TestUtils::shutdown);
-  }
+    @MonotonicNonNull
+    public HttpClient client;
 
-  public void configureServer(MockWebServer server) {}
+    @MonotonicNonNull
+    public HttpRequest defaultGet;
+
+    @Setup
+    public void setUpClientServer() throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @TearDown
+    public void tearDownClientServer() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void configureServer(MockWebServer server) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

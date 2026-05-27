@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.adapter;
 
 import com.github.mizosoft.methanol.BodyAdapter;
@@ -27,25 +26,31 @@ import com.github.mizosoft.methanol.MediaType;
 import com.github.mizosoft.methanol.TypeRef;
 import com.github.mizosoft.methanol.internal.Utils;
 
-/** A {@link BodyAdapter} that forwards calls to another. */
+/**
+ * A {@link BodyAdapter} that forwards calls to another.
+ */
 public abstract class ForwardingBodyAdapter implements BodyAdapter {
-  protected ForwardingBodyAdapter() {}
 
-  /** Returns the adapter calls are being forwarded to. */
-  protected abstract BodyAdapter delegate();
+    protected ForwardingBodyAdapter() {
+    }
 
-  @Override
-  public boolean isCompatibleWith(MediaType mediaType) {
-    return delegate().isCompatibleWith(mediaType);
-  }
+    /**
+     * Returns the adapter calls are being forwarded to.
+     */
+    protected abstract BodyAdapter delegate();
 
-  @Override
-  public boolean supportsType(TypeRef<?> type) {
-    return delegate().supportsType(type);
-  }
+    @Override
+    public boolean isCompatibleWith(MediaType mediaType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String toString() {
-    return Utils.forwardingObjectToString(this, delegate());
-  }
+    @Override
+    public boolean supportsType(TypeRef<?> type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

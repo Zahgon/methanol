@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.store.redis;
 
 import io.lettuce.core.api.StatefulRedisConnection;
@@ -28,41 +27,27 @@ import io.lettuce.core.api.sync.RedisCommands;
 import java.nio.ByteBuffer;
 import java.util.List;
 
-/** A {@code Store} implementation backed by a Redis Standalone instance. */
-class RedisStandaloneStore
-    extends AbstractRedisStore<
-        StatefulRedisConnection<String, ByteBuffer>,
-        RedisCommands<String, ByteBuffer>,
-        RedisAsyncCommands<String, ByteBuffer>> {
-  RedisStandaloneStore(
-      StatefulRedisConnection<String, ByteBuffer> connection,
-      RedisConnectionProvider<StatefulRedisConnection<String, ByteBuffer>> connectionProvider,
-      int editorLockInactiveTtlSeconds,
-      int staleEntryInactiveTtlSeconds,
-      int appVersion) {
-    super(
-        connection,
-        connectionProvider,
-        editorLockInactiveTtlSeconds,
-        staleEntryInactiveTtlSeconds,
-        appVersion,
-        String.format("methanol:%d:%d:clock", STORE_VERSION, appVersion));
-  }
+/**
+ * A {@code Store} implementation backed by a Redis Standalone instance.
+ */
+class RedisStandaloneStore extends AbstractRedisStore<StatefulRedisConnection<String, ByteBuffer>, RedisCommands<String, ByteBuffer>, RedisAsyncCommands<String, ByteBuffer>> {
 
-  @Override
-  RedisCommands<String, ByteBuffer> commands() {
-    return connection.sync();
-  }
+    RedisStandaloneStore(StatefulRedisConnection<String, ByteBuffer> connection, RedisConnectionProvider<StatefulRedisConnection<String, ByteBuffer>> connectionProvider, int editorLockInactiveTtlSeconds, int staleEntryInactiveTtlSeconds, int appVersion) {
+        super(connection, connectionProvider, editorLockInactiveTtlSeconds, staleEntryInactiveTtlSeconds, appVersion, String.format("methanol:%d:%d:clock", STORE_VERSION, appVersion));
+    }
 
-  @Override
-  RedisAsyncCommands<String, ByteBuffer> asyncCommands() {
-    return connection.async();
-  }
+    @Override
+    RedisCommands<String, ByteBuffer> commands() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  boolean removeAllEntries(List<String> entryKeys) {
-    return Script.REMOVE_ALL
-        .evalOn(commands())
-        .getAsBoolean(entryKeys, List.of(encode(staleEntryInactiveTtlSeconds)));
-  }
+    @Override
+    RedisAsyncCommands<String, ByteBuffer> asyncCommands() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    boolean removeAllEntries(List<String> entryKeys) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

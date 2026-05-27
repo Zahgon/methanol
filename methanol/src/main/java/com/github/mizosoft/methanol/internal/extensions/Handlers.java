@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.extensions;
 
 import com.github.mizosoft.methanol.Methanol.Interceptor.Chain;
@@ -37,75 +36,42 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.Flow.Publisher;
 import java.util.function.Function;
 
-/** Static functions for converting the response body into a usable body type. */
+/**
+ * Static functions for converting the response body into a usable body type.
+ */
 public class Handlers {
-  private static final Logger logger = System.getLogger(Handlers.class.getName());
 
-  private Handlers() {}
+    private static final Logger logger = System.getLogger(Handlers.class.getName());
 
-  public static <T> CompletableFuture<HttpResponse<T>> handleAsync(
-      HttpResponse<Publisher<List<ByteBuffer>>> response,
-      BodyHandler<T> handler,
-      Executor executor) {
-    return handleAsync(response, response.body(), handler, executor);
-  }
+    private Handlers() {
+    }
 
-  public static <T> CompletableFuture<HttpResponse<T>> handleAsync(
-      HttpResponse<?> response,
-      Publisher<List<ByteBuffer>> publisher,
-      BodyHandler<T> handler,
-      Executor executor) {
-    return handleAsync(ImmutableResponseInfo.from(response), publisher, handler, executor)
-        .thenApply(body -> ResponseBuilder.from(response).body(body).build());
-  }
+    public static <T> CompletableFuture<HttpResponse<T>> handleAsync(HttpResponse<Publisher<List<ByteBuffer>>> response, BodyHandler<T> handler, Executor executor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("FutureReturnValueIgnored")
-  public static <T> CompletableFuture<T> handleAsync(
-      ResponseInfo responseInfo,
-      Publisher<List<ByteBuffer>> publisher,
-      BodyHandler<T> handler,
-      Executor executor) {
-    var subscriber = handler.apply(responseInfo);
+    public static <T> CompletableFuture<HttpResponse<T>> handleAsync(HttpResponse<?> response, Publisher<List<ByteBuffer>> publisher, BodyHandler<T> handler, Executor executor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    // Publisher::subscribe can initiate body flow synchronously, which might block.
-    CompletableFuture.runAsync(() -> publisher.subscribe(subscriber), executor)
-        .whenComplete(
-            (__, ex) -> {
-              if (ex != null) {
-                logger.log(Level.WARNING, "Exception thrown by publisher::subscribe", ex);
-              }
-            });
+    @SuppressWarnings("FutureReturnValueIgnored")
+    public static <T> CompletableFuture<T> handleAsync(ResponseInfo responseInfo, Publisher<List<ByteBuffer>> publisher, BodyHandler<T> handler, Executor executor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    // BodySubscriber::getBody can block (see BodySubscribers::mapping's javadoc).
-    return CompletableFuture.supplyAsync(subscriber::getBody, executor)
-        .thenCompose(Function.identity());
-  }
+    public static <T> Chain<Publisher<List<ByteBuffer>>> toPublisherChain(Chain<T> chain, Executor executor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static <T> Chain<Publisher<List<ByteBuffer>>> toPublisherChain(
-      Chain<T> chain, Executor executor) {
-    var relayingPushPromiseHandler =
-        chain
-            .pushPromiseHandler()
-            .map(pushHandler -> toRelayingPushPromiseHandler(pushHandler, executor))
-            .orElse(null);
-    return chain.with(PublisherBodySubscriber.bodyHandler(), relayingPushPromiseHandler);
-  }
-
-  /**
-   * Returns a publisher-based {@code PushPromiseHandler} that relays to the given downstream {@code
-   * PushPromiseHandler} and handles the bodies of accepted push promises using the correct response
-   * type.
-   */
-  private static <T> PushPromiseHandler<Publisher<List<ByteBuffer>>> toRelayingPushPromiseHandler(
-      PushPromiseHandler<T> downstreamPushPromiseHandler, Executor executor) {
-    return (initiatingRequest, pushPromiseRequest, acceptor) -> {
-      Function<BodyHandler<T>, CompletableFuture<HttpResponse<T>>> downstreamAcceptor =
-          bodyHandler ->
-              acceptor
-                  .apply(PublisherBodySubscriber.bodyHandler())
-                  .thenCompose(response -> handleAsync(response, bodyHandler, executor));
-      downstreamPushPromiseHandler.applyPushPromise(
-          initiatingRequest, pushPromiseRequest, downstreamAcceptor);
-    };
-  }
+    /**
+     * Returns a publisher-based {@code PushPromiseHandler} that relays to the given downstream {@code
+     * PushPromiseHandler} and handles the bodies of accepted push promises using the correct response
+     * type.
+     */
+    private static <T> PushPromiseHandler<Publisher<List<ByteBuffer>>> toRelayingPushPromiseHandler(PushPromiseHandler<T> downstreamPushPromiseHandler, Executor executor) {
+        return (initiatingRequest, pushPromiseRequest, acceptor) -> {
+            Function<BodyHandler<T>, CompletableFuture<HttpResponse<T>>> downstreamAcceptor = bodyHandler -> acceptor.apply(PublisherBodySubscriber.bodyHandler()).thenCompose(response -> handleAsync(response, bodyHandler, executor));
+            downstreamPushPromiseHandler.applyPushPromise(initiatingRequest, pushPromiseRequest, downstreamAcceptor);
+        };
+    }
 }

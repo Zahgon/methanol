@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.adapter.jaxb.jakarta;
 
 import jakarta.xml.bind.JAXBException;
@@ -30,17 +29,22 @@ import jakarta.xml.bind.Unmarshaller;
  * Creates new {@link Marshaller} or {@link Unmarshaller} objects on demand for use by an adapter.
  */
 public interface JaxbBindingFactory {
-  /** Returns a new {@code Marshaller} for encoding an object of the given class. */
-  Marshaller createMarshaller(Class<?> boundClass) throws JAXBException;
 
-  /** Returns a new {@code Unmarshaller} for decoding to an object of the given class. */
-  Unmarshaller createUnmarshaller(Class<?> boundClass) throws JAXBException;
+    /**
+     * Returns a new {@code Marshaller} for encoding an object of the given class.
+     */
+    Marshaller createMarshaller(Class<?> boundClass) throws JAXBException;
 
-  /**
-   * Returns a new {@code JaxbBindingFactory} that creates and caches {@code JAXBContexts} for each
-   * requested type.
-   */
-  static JaxbBindingFactory create() {
-    return new CachingJaxbBindingFactory();
-  }
+    /**
+     * Returns a new {@code Unmarshaller} for decoding to an object of the given class.
+     */
+    Unmarshaller createUnmarshaller(Class<?> boundClass) throws JAXBException;
+
+    /**
+     * Returns a new {@code JaxbBindingFactory} that creates and caches {@code JAXBContexts} for each
+     * requested type.
+     */
+    static JaxbBindingFactory create() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.cache;
 
 import com.github.mizosoft.methanol.internal.Utils;
@@ -65,280 +64,302 @@ import java.util.concurrent.Executor;
  */
 public interface Store extends Closeable, Flushable {
 
-  /** Returns this store's max size in bytes. */
-  long maxSize();
-
-  /**
-   * Synchronous variant of {@link #view(String, Executor)}.
-   *
-   * @throws IllegalStateException if closed
-   */
-  default Optional<Viewer> view(String key) throws IOException {
-    return Utils.getIo(view(key, FlowSupport.SYNC_EXECUTOR));
-  }
-
-  /**
-   * Opens a viewer for the entry associated with the given key. An empty optional is returned if
-   * there's no such entry.
-   *
-   * @throws IllegalStateException if closed
-   */
-  CompletableFuture<Optional<Viewer>> view(String key, Executor executor);
-
-  /**
-   * Synchronous variant of {@link #edit(String, Executor)}.
-   *
-   * @throws IllegalStateException if closed
-   */
-  default Optional<Editor> edit(String key) throws IOException {
-    return Utils.getIo(edit(key, FlowSupport.SYNC_EXECUTOR));
-  }
-
-  /**
-   * Opens an editor for the entry associated with the given key. An empty optional is returned
-   * either if there's no such entry, or such entry cannot be edited at the moment.
-   *
-   * @throws IllegalStateException if closed
-   */
-  CompletableFuture<Optional<Editor>> edit(String key, Executor executor);
-
-  /**
-   * Returns an iterator of {@code Viewers} over the entries in this store. The iterator doesn't
-   * throw {@code ConcurrentModificationException} when the store is asynchronously modified, but
-   * there's no guarantee such changes are reflected.
-   */
-  Iterator<Viewer> iterator() throws IOException;
-
-  /**
-   * Removes the entry associated with the given key.
-   *
-   * @throws IllegalStateException if closed
-   */
-  @CanIgnoreReturnValue
-  boolean remove(String key) throws IOException;
-
-  /**
-   * Removes all the entries associated with the given keys.
-   *
-   * @throws IllegalStateException if closed
-   */
-  @CanIgnoreReturnValue
-  default boolean removeAll(List<String> keys) throws IOException {
-    boolean removedAny = false;
-    for (var key : keys) {
-      removedAny |= remove(key);
-    }
-    return removedAny;
-  }
-
-  /**
-   * Removes all entries from this store.
-   *
-   * @throws IllegalStateException if closed
-   */
-  void clear() throws IOException;
-
-  /** Returns the size in bytes of all entries in this store. */
-  long size() throws IOException;
-
-  /** Atomically clears and closes this store. */
-  void dispose() throws IOException;
-
-  /**
-   * Closes this store. Once the store is closed, all ongoing edits fail, either silently or by
-   * throwing an exception, to write or commit anything.
-   */
-  @Override
-  void close() throws IOException;
-
-  /**
-   * Flushes any indexing data buffered by this store.
-   *
-   * @throws IllegalStateException if the store is closed
-   */
-  @Override
-  void flush() throws IOException;
-
-  /** Reads an entry's metadata block and data stream. */
-  interface Viewer extends Closeable {
-
-    /** Returns the entry's key. */
-    String key();
-
-    /** Returns the entry's metadata as a readonly buffer. */
-    ByteBuffer metadata();
-
     /**
-     * Returns a new {@link EntryReader} that reads the entry's data stream from the start. A viewer
-     * can have multiple concurrent readers, each with an independent position.
+     * Returns this store's max size in bytes.
      */
-    EntryReader newReader();
-
-    /** Returns the size in bytes of the data stream. */
-    long dataSize();
-
-    /** Returns the size in bytes of the metadata block and data stream. */
-    long entrySize();
+    long maxSize();
 
     /**
-     * Synchronous variant of {@link #edit(Executor)}.
+     * Synchronous variant of {@link #view(String, Executor)}.
      *
      * @throws IllegalStateException if closed
      */
-    default Optional<Editor> edit() throws IOException {
-      return Utils.getIo(edit(FlowSupport.SYNC_EXECUTOR));
+    default Optional<Viewer> view(String key) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
-     * Opens an editor for the entry this viewer was opened for. An empty optional is returned if
-     * another edit is in progress or if the entry has been modified since this viewer was created.
-     * Changes made by the returned editor are not reflected by this viewer.
+     * Opens a viewer for the entry associated with the given key. An empty optional is returned if
+     * there's no such entry.
      *
      * @throws IllegalStateException if closed
      */
-    CompletableFuture<Optional<Editor>> edit(Executor executor);
+    CompletableFuture<Optional<Viewer>> view(String key, Executor executor);
 
     /**
-     * Removes the entry associated with this viewer only if it hasn't changed since this viewer was
-     * opened.
+     * Synchronous variant of {@link #edit(String, Executor)}.
      *
      * @throws IllegalStateException if closed
      */
-    boolean removeEntry() throws IOException;
-
-    /** Closes this viewer. */
-    @Override
-    void close();
-  }
-
-  /** Writes an entry's metadata block and data stream. */
-  interface Editor extends Closeable {
-
-    /** Returns the entry's key. */
-    String key();
-
-    /**
-     * Returns the writer associated with this editor, which is at most one. Although a writer is
-     * safe for concurrent use, it is expected to be used <i>serially</i>, that is, one write at a
-     * time.
-     */
-    EntryWriter writer();
-
-    /**
-     * Synchronous variant of {@link #commit(ByteBuffer, Executor)}.
-     *
-     * @throws IllegalStateException if the edit couldn't be committed, usually due to closure
-     */
-    default void commit(ByteBuffer metadata) throws IOException {
-      Utils.getIo(commit(metadata, FlowSupport.SYNC_EXECUTOR));
+    default Optional<Editor> edit(String key) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
-     * Commits the changes made so far.
+     * Opens an editor for the entry associated with the given key. An empty optional is returned
+     * either if there's no such entry, or such entry cannot be edited at the moment.
      *
      * @throws IllegalStateException if closed
      */
-    CompletableFuture<Void> commit(ByteBuffer metadata, Executor executor);
+    CompletableFuture<Optional<Editor>> edit(String key, Executor executor);
 
     /**
-     * Closes this editor. If {@link #commit(ByteBuffer)} hasn't been called prior to this method,
-     * changes made by this editor are discarded.
+     * Returns an iterator of {@code Viewers} over the entries in this store. The iterator doesn't
+     * throw {@code ConcurrentModificationException} when the store is asynchronously modified, but
+     * there's no guarantee such changes are reflected.
+     */
+    Iterator<Viewer> iterator() throws IOException;
+
+    /**
+     * Removes the entry associated with the given key.
+     *
+     * @throws IllegalStateException if closed
+     */
+    @CanIgnoreReturnValue
+    boolean remove(String key) throws IOException;
+
+    /**
+     * Removes all the entries associated with the given keys.
+     *
+     * @throws IllegalStateException if closed
+     */
+    @CanIgnoreReturnValue
+    default boolean removeAll(List<String> keys) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Removes all entries from this store.
+     *
+     * @throws IllegalStateException if closed
+     */
+    void clear() throws IOException;
+
+    /**
+     * Returns the size in bytes of all entries in this store.
+     */
+    long size() throws IOException;
+
+    /**
+     * Atomically clears and closes this store.
+     */
+    void dispose() throws IOException;
+
+    /**
+     * Closes this store. Once the store is closed, all ongoing edits fail, either silently or by
+     * throwing an exception, to write or commit anything.
      */
     @Override
-    void close();
-  }
-
-  /** A reader for an entry's data stream. */
-  interface EntryReader {
+    void close() throws IOException;
 
     /**
-     * Synchronous variant of {@link #read(ByteBuffer, Executor)}.
+     * Flushes any indexing data buffered by this store.
      *
-     * @throws IllegalStateException if the viewer is closed or if a read is currently in progress
-     *     and the store doesn't allow concurrent reads
+     * @throws IllegalStateException if the store is closed
      */
-    default int read(ByteBuffer dst) throws IOException {
-      return (int) read(List.of(dst));
+    @Override
+    void flush() throws IOException;
+
+    /**
+     * Reads an entry's metadata block and data stream.
+     */
+    interface Viewer extends Closeable {
+
+        /**
+         * Returns the entry's key.
+         */
+        String key();
+
+        /**
+         * Returns the entry's metadata as a readonly buffer.
+         */
+        ByteBuffer metadata();
+
+        /**
+         * Returns a new {@link EntryReader} that reads the entry's data stream from the start. A viewer
+         * can have multiple concurrent readers, each with an independent position.
+         */
+        EntryReader newReader();
+
+        /**
+         * Returns the size in bytes of the data stream.
+         */
+        long dataSize();
+
+        /**
+         * Returns the size in bytes of the metadata block and data stream.
+         */
+        long entrySize();
+
+        /**
+         * Synchronous variant of {@link #edit(Executor)}.
+         *
+         * @throws IllegalStateException if closed
+         */
+        default Optional<Editor> edit() throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        /**
+         * Opens an editor for the entry this viewer was opened for. An empty optional is returned if
+         * another edit is in progress or if the entry has been modified since this viewer was created.
+         * Changes made by the returned editor are not reflected by this viewer.
+         *
+         * @throws IllegalStateException if closed
+         */
+        CompletableFuture<Optional<Editor>> edit(Executor executor);
+
+        /**
+         * Removes the entry associated with this viewer only if it hasn't changed since this viewer was
+         * opened.
+         *
+         * @throws IllegalStateException if closed
+         */
+        boolean removeEntry() throws IOException;
+
+        /**
+         * Closes this viewer.
+         */
+        @Override
+        void close();
     }
 
     /**
-     * Reads as many bytes as possible from the data stream into the given buffer, and returns the
-     * number of read bytes, or {@code -1} if reached EOF. The number returned is the maximum of the
-     * number of bytes remaining in the buffer or the stream.
-     *
-     * @implSpec The default implementation calls {@link #read(List, Executor)}, where the passed
-     *     list contains only the given buffer.
-     * @throws IllegalStateException if the viewer is closed or if a read is currently in progress
-     *     and the store doesn't allow concurrent reads
+     * Writes an entry's metadata block and data stream.
      */
-    default CompletableFuture<Integer> read(ByteBuffer dst, Executor executor) {
-      return read(List.of(dst), executor).thenApply(Long::intValue);
+    interface Editor extends Closeable {
+
+        /**
+         * Returns the entry's key.
+         */
+        String key();
+
+        /**
+         * Returns the writer associated with this editor, which is at most one. Although a writer is
+         * safe for concurrent use, it is expected to be used <i>serially</i>, that is, one write at a
+         * time.
+         */
+        EntryWriter writer();
+
+        /**
+         * Synchronous variant of {@link #commit(ByteBuffer, Executor)}.
+         *
+         * @throws IllegalStateException if the edit couldn't be committed, usually due to closure
+         */
+        default void commit(ByteBuffer metadata) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        /**
+         * Commits the changes made so far.
+         *
+         * @throws IllegalStateException if closed
+         */
+        CompletableFuture<Void> commit(ByteBuffer metadata, Executor executor);
+
+        /**
+         * Closes this editor. If {@link #commit(ByteBuffer)} hasn't been called prior to this method,
+         * changes made by this editor are discarded.
+         */
+        @Override
+        void close();
     }
 
     /**
-     * Synchronous variant of {@link #read(List, Executor)}.
-     *
-     * @throws IllegalStateException if the viewer is closed or if a read is currently in progress
-     *     and the store doesn't allow concurrent reads
+     * A reader for an entry's data stream.
      */
-    default long read(List<ByteBuffer> dsts) throws IOException {
-      return Utils.getIo(read(dsts, FlowSupport.SYNC_EXECUTOR));
+    interface EntryReader {
+
+        /**
+         * Synchronous variant of {@link #read(ByteBuffer, Executor)}.
+         *
+         * @throws IllegalStateException if the viewer is closed or if a read is currently in progress
+         *     and the store doesn't allow concurrent reads
+         */
+        default int read(ByteBuffer dst) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        /**
+         * Reads as many bytes as possible from the data stream into the given buffer, and returns the
+         * number of read bytes, or {@code -1} if reached EOF. The number returned is the maximum of the
+         * number of bytes remaining in the buffer or the stream.
+         *
+         * @implSpec The default implementation calls {@link #read(List, Executor)}, where the passed
+         *     list contains only the given buffer.
+         * @throws IllegalStateException if the viewer is closed or if a read is currently in progress
+         *     and the store doesn't allow concurrent reads
+         */
+        default CompletableFuture<Integer> read(ByteBuffer dst, Executor executor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        /**
+         * Synchronous variant of {@link #read(List, Executor)}.
+         *
+         * @throws IllegalStateException if the viewer is closed or if a read is currently in progress
+         *     and the store doesn't allow concurrent reads
+         */
+        default long read(List<ByteBuffer> dsts) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        /**
+         * Reads as many bytes as possible from the data stream into the given buffers, in sequential
+         * order, and returns the number of read bytes, or {@code -1} if reached EOF. The number
+         * returned is the maximum of the number of bytes remaining in the buffer or the stream.
+         *
+         * @throws IllegalStateException if the viewer is closed or if a read is currently in progress
+         *     and the store doesn't allow concurrent reads
+         */
+        CompletableFuture<Long> read(List<ByteBuffer> dsts, Executor executor);
     }
 
     /**
-     * Reads as many bytes as possible from the data stream into the given buffers, in sequential
-     * order, and returns the number of read bytes, or {@code -1} if reached EOF. The number
-     * returned is the maximum of the number of bytes remaining in the buffer or the stream.
-     *
-     * @throws IllegalStateException if the viewer is closed or if a read is currently in progress
-     *     and the store doesn't allow concurrent reads
+     * A writer for an entry's data stream.
      */
-    CompletableFuture<Long> read(List<ByteBuffer> dsts, Executor executor);
-  }
+    interface EntryWriter {
 
-  /** A writer for an entry's data stream. */
-  interface EntryWriter {
+        /**
+         * Synchronous variant of {@link #write(ByteBuffer, Executor)}.
+         *
+         * @throws IllegalStateException if the editor is closed or if a write is currently in progress
+         *     and the store doesn't allow concurrent writes
+         */
+        default int write(ByteBuffer src) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    /**
-     * Synchronous variant of {@link #write(ByteBuffer, Executor)}.
-     *
-     * @throws IllegalStateException if the editor is closed or if a write is currently in progress
-     *     and the store doesn't allow concurrent writes
-     */
-    default int write(ByteBuffer src) throws IOException {
-      return (int) write(List.of(src));
+        /**
+         * Writes all the bytes from the given buffer into the editor's data stream, and returns the
+         * number of bytes actually written.
+         *
+         * @implSpec The default implementation calls {@link #write(List, Executor)}, where the passed
+         *     list contains only the given buffer.
+         * @throws IllegalStateException if the editor is closed or if a write is currently in progress
+         *     and the store doesn't allow concurrent writes
+         */
+        default CompletableFuture<Integer> write(ByteBuffer src, Executor executor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        /**
+         * Synchronous variant of {@link #write(List, Executor)}.
+         *
+         * @throws IllegalStateException if the editor is closed or if a write is currently in progress
+         *     and the store doesn't allow concurrent writes
+         */
+        default long write(List<ByteBuffer> srcs) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        /**
+         * Writes all the bytes from the given buffers into the editor's data stream, in sequential
+         * order, and returns the number of bytes actually written.
+         *
+         * @throws IllegalStateException if the editor is closed or if a write is currently in progress
+         *     and the store doesn't allow concurrent writes
+         */
+        CompletableFuture<Long> write(List<ByteBuffer> srcs, Executor executor);
     }
-
-    /**
-     * Writes all the bytes from the given buffer into the editor's data stream, and returns the
-     * number of bytes actually written.
-     *
-     * @implSpec The default implementation calls {@link #write(List, Executor)}, where the passed
-     *     list contains only the given buffer.
-     * @throws IllegalStateException if the editor is closed or if a write is currently in progress
-     *     and the store doesn't allow concurrent writes
-     */
-    default CompletableFuture<Integer> write(ByteBuffer src, Executor executor) {
-      return write(List.of(src), executor).thenApply(Long::intValue);
-    }
-
-    /**
-     * Synchronous variant of {@link #write(List, Executor)}.
-     *
-     * @throws IllegalStateException if the editor is closed or if a write is currently in progress
-     *     and the store doesn't allow concurrent writes
-     */
-    default long write(List<ByteBuffer> srcs) throws IOException {
-      return Utils.getIo(write(srcs, FlowSupport.SYNC_EXECUTOR));
-    }
-
-    /**
-     * Writes all the bytes from the given buffers into the editor's data stream, in sequential
-     * order, and returns the number of bytes actually written.
-     *
-     * @throws IllegalStateException if the editor is closed or if a write is currently in progress
-     *     and the store doesn't allow concurrent writes
-     */
-    CompletableFuture<Long> write(List<ByteBuffer> srcs, Executor executor);
-  }
 }

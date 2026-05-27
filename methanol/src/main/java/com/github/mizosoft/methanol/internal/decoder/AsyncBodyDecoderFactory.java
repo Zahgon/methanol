@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.decoder;
 
 import com.github.mizosoft.methanol.BodyDecoder;
@@ -28,19 +27,23 @@ import com.github.mizosoft.methanol.decoder.AsyncDecoder;
 import java.net.http.HttpResponse.BodySubscriber;
 import java.util.concurrent.Executor;
 
-/** Convenient base class for deflate and gzip {@code BodyDecoder.Factory} providers. */
+/**
+ * Convenient base class for deflate and gzip {@code BodyDecoder.Factory} providers.
+ */
 abstract class AsyncBodyDecoderFactory implements BodyDecoder.Factory {
-  AsyncBodyDecoderFactory() {}
 
-  abstract AsyncDecoder newDecoder();
+    AsyncBodyDecoderFactory() {
+    }
 
-  @Override
-  public <T> BodyDecoder<T> create(BodySubscriber<T> downstream) {
-    return new AsyncBodyDecoder<>(newDecoder(), downstream);
-  }
+    abstract AsyncDecoder newDecoder();
 
-  @Override
-  public <T> BodyDecoder<T> create(BodySubscriber<T> downstream, Executor executor) {
-    return new AsyncBodyDecoder<>(newDecoder(), downstream, executor);
-  }
+    @Override
+    public <T> BodyDecoder<T> create(BodySubscriber<T> downstream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public <T> BodyDecoder<T> create(BodySubscriber<T> downstream, Executor executor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

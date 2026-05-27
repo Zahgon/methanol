@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.brotli.internal;
 
 import com.github.mizosoft.methanol.BodyDecoder;
@@ -28,33 +27,36 @@ import java.io.IOException;
 import java.net.http.HttpResponse.BodySubscriber;
 import java.util.concurrent.Executor;
 
-/** {@code BodyDecoder.Factory} provider for brotli encoding. */
+/**
+ * {@code BodyDecoder.Factory} provider for brotli encoding.
+ */
 public final class BrotliBodyDecoderFactory implements BodyDecoder.Factory {
-  static final String BROTLI_ENCODING = "br";
 
-  /**
-   * Creates a new {@code BrotliBodyDecoderFactory}. Meant to be called by the {@code ServiceLoader}
-   * class.
-   *
-   * @throws IOException if the native brotli library cannot be loaded
-   * @throws UnsupportedOperationException if the current machine is not recognized
-   */
-  public BrotliBodyDecoderFactory() throws IOException {
-    BrotliLoader.ensureLoaded();
-  }
+    static final String BROTLI_ENCODING = "br";
 
-  @Override
-  public String encoding() {
-    return BROTLI_ENCODING;
-  }
+    /**
+     * Creates a new {@code BrotliBodyDecoderFactory}. Meant to be called by the {@code ServiceLoader}
+     * class.
+     *
+     * @throws IOException if the native brotli library cannot be loaded
+     * @throws UnsupportedOperationException if the current machine is not recognized
+     */
+    public BrotliBodyDecoderFactory() throws IOException {
+        BrotliLoader.ensureLoaded();
+    }
 
-  @Override
-  public <T> BodyDecoder<T> create(BodySubscriber<T> downstream) {
-    return new AsyncBodyDecoder<>(new BrotliDecoder(), downstream);
-  }
+    @Override
+    public String encoding() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public <T> BodyDecoder<T> create(BodySubscriber<T> downstream, Executor executor) {
-    return new AsyncBodyDecoder<>(new BrotliDecoder(), downstream, executor);
-  }
+    @Override
+    public <T> BodyDecoder<T> create(BodySubscriber<T> downstream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public <T> BodyDecoder<T> create(BodySubscriber<T> downstream, Executor executor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.spi;
 
 import com.github.mizosoft.methanol.BodyDecoder;
@@ -31,46 +30,39 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
 
-/** Utility class for finding decoder factories. */
+/**
+ * Utility class for finding decoder factories.
+ */
 public class BodyDecoderFactoryProviders {
-  private static final ServiceProviders<BodyDecoder.Factory> factories =
-      new ServiceProviders<>(BodyDecoder.Factory.class);
 
-  @SuppressWarnings("NonFinalStaticField") // Lazily initialized.
-  private static volatile @MonotonicNonNull Map<String, BodyDecoder.Factory> lazyBindings;
+    private static final ServiceProviders<BodyDecoder.Factory> factories = new ServiceProviders<>(BodyDecoder.Factory.class);
 
-  private BodyDecoderFactoryProviders() {}
+    // Lazily initialized.
+    @SuppressWarnings("NonFinalStaticField")
+    @MonotonicNonNull
+    private static volatile Map<String, BodyDecoder.Factory> lazyBindings;
 
-  public static List<BodyDecoder.Factory> factories() {
-    return factories.get();
-  }
-
-  public static Map<String, BodyDecoder.Factory> bindings() {
-    // Locking is not necessary as the cache itself is locked so the result never changes.
-    var bindings = lazyBindings;
-    if (bindings == null) {
-      bindings = createBindings();
-      lazyBindings = bindings;
+    private BodyDecoderFactoryProviders() {
     }
-    return bindings;
-  }
 
-  private static Map<String, BodyDecoder.Factory> createBindings() {
-    return factories().stream()
-        .collect(
-            Collectors.toMap(
-                BodyDecoder.Factory::encoding,
-                Function.identity(),
-                (f1, f2) -> {
-                  // Allow overriding default providers.
-                  if (f1.getClass().isAnnotationPresent(DefaultProvider.class)) {
-                    return f2;
-                  } else if (f2.getClass().isAnnotationPresent(DefaultProvider.class)) {
-                    return f1;
-                  } else {
-                    return f2;
-                  }
-                },
-                LinkedHashMap::new));
-  }
+    public static List<BodyDecoder.Factory> factories() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static Map<String, BodyDecoder.Factory> bindings() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private static Map<String, BodyDecoder.Factory> createBindings() {
+        return factories().stream().collect(Collectors.toMap(BodyDecoder.Factory::encoding, Function.identity(), (f1, f2) -> {
+            // Allow overriding default providers.
+            if (f1.getClass().isAnnotationPresent(DefaultProvider.class)) {
+                return f2;
+            } else if (f2.getClass().isAnnotationPresent(DefaultProvider.class)) {
+                return f1;
+            } else {
+                return f2;
+            }
+        }, LinkedHashMap::new));
+    }
 }

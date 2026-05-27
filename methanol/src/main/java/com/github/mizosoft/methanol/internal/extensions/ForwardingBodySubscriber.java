@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.extensions;
 
 import com.github.mizosoft.methanol.internal.flow.ForwardingSubscriber;
@@ -28,21 +27,21 @@ import java.nio.ByteBuffer;
 import java.util.List;
 import java.util.concurrent.CompletionStage;
 
-public class ForwardingBodySubscriber<T> extends ForwardingSubscriber<List<ByteBuffer>>
-    implements BodySubscriber<T> {
-  private final BodySubscriber<T> delegate;
+public class ForwardingBodySubscriber<T> extends ForwardingSubscriber<List<ByteBuffer>> implements BodySubscriber<T> {
 
-  protected ForwardingBodySubscriber(BodySubscriber<T> delegate) {
-    this.delegate = delegate;
-  }
+    private final BodySubscriber<T> delegate;
 
-  @Override
-  protected final BodySubscriber<T> delegate() {
-    return delegate;
-  }
+    protected ForwardingBodySubscriber(BodySubscriber<T> delegate) {
+        this.delegate = delegate;
+    }
 
-  @Override
-  public CompletionStage<T> getBody() {
-    return delegate.getBody();
-  }
+    @Override
+    protected final BodySubscriber<T> delegate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public CompletionStage<T> getBody() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

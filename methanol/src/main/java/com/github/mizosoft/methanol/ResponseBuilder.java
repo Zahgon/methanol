@@ -19,14 +19,12 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol;
 
 import static com.github.mizosoft.methanol.internal.Validate.castNonNull;
 import static com.github.mizosoft.methanol.internal.Validate.requireArgument;
 import static com.github.mizosoft.methanol.internal.Validate.requireState;
 import static java.util.Objects.requireNonNull;
-
 import com.github.mizosoft.methanol.CacheAwareResponse.CacheStatus;
 import com.github.mizosoft.methanol.internal.extensions.HeadersBuilder;
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
@@ -47,466 +45,375 @@ import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
-/** A builder of {@link HttpResponse} instances. */
+/**
+ * A builder of {@link HttpResponse} instances.
+ */
 public final class ResponseBuilder<T> implements HeadersAccumulator<ResponseBuilder<T>> {
-  private final HeadersBuilder headersBuilder = new HeadersBuilder();
-  private int statusCode = HttpURLConnection.HTTP_OK;
-  private @MonotonicNonNull URI uri;
-  private @MonotonicNonNull Version version;
-  private @MonotonicNonNull HttpRequest request;
-  private @MonotonicNonNull Instant timeRequestSent;
-  private @MonotonicNonNull Instant timeResponseReceived;
-  private @Nullable Object body;
-  private @Nullable SSLSession sslSession;
-  private @Nullable HttpResponse<T> previousResponse;
-  private @Nullable TrackedResponse<?> networkResponse;
-  private @Nullable TrackedResponse<?> cacheResponse;
-  private @MonotonicNonNull CacheStatus cacheStatus;
 
-  private ResponseBuilder() {}
+    private final HeadersBuilder headersBuilder = new HeadersBuilder();
 
-  @CanIgnoreReturnValue
-  public ResponseBuilder<T> apply(Consumer<? super ResponseBuilder<T>> mutator) {
-    mutator.accept(this);
-    return this;
-  }
+    private int statusCode = HttpURLConnection.HTTP_OK;
 
-  @CanIgnoreReturnValue
-  public ResponseBuilder<T> statusCode(int statusCode) {
-    requireArgument(statusCode >= 0, "Negative status code: %d", statusCode);
-    this.statusCode = statusCode;
-    return this;
-  }
+    @MonotonicNonNull
+    private URI uri;
 
-  @CanIgnoreReturnValue
-  public ResponseBuilder<T> uri(URI uri) {
-    this.uri = requireNonNull(uri);
-    return this;
-  }
+    @MonotonicNonNull
+    private Version version;
 
-  @CanIgnoreReturnValue
-  public ResponseBuilder<T> uri(String uri) {
-    return uri(URI.create(uri));
-  }
+    @MonotonicNonNull
+    private HttpRequest request;
 
-  @CanIgnoreReturnValue
-  public ResponseBuilder<T> version(Version version) {
-    this.version = requireNonNull(version);
-    return this;
-  }
+    @MonotonicNonNull
+    private Instant timeRequestSent;
 
-  @Override
-  @CanIgnoreReturnValue
-  public ResponseBuilder<T> header(String name, String value) {
-    headersBuilder.add(name, value);
-    return this;
-  }
+    @MonotonicNonNull
+    private Instant timeResponseReceived;
 
-  @Override
-  @CanIgnoreReturnValue
-  public ResponseBuilder<T> headers(String... headers) {
-    headersBuilder.addAll(headers);
-    return this;
-  }
+    @Nullable
+    private Object body;
 
-  @Override
-  @CanIgnoreReturnValue
-  public ResponseBuilder<T> headers(HttpHeaders headers) {
-    headersBuilder.addAll(headers);
-    return this;
-  }
+    @Nullable
+    private SSLSession sslSession;
 
-  @Override
-  @CanIgnoreReturnValue
-  public ResponseBuilder<T> setHeader(String name, String value) {
-    headersBuilder.set(name, value);
-    return this;
-  }
+    @Nullable
+    private HttpResponse<T> previousResponse;
 
-  @Override
-  public ResponseBuilder<T> setHeader(String name, List<String> values) {
-    headersBuilder.set(name, values);
-    return this;
-  }
+    @Nullable
+    private TrackedResponse<?> networkResponse;
 
-  @Override
-  public ResponseBuilder<T> setHeaderIfAbsent(String name, String value) {
-    headersBuilder.setIfAbsent(name, value);
-    return this;
-  }
+    @Nullable
+    private TrackedResponse<?> cacheResponse;
 
-  @Override
-  public ResponseBuilder<T> setHeaderIfAbsent(String name, List<String> values) {
-    headersBuilder.setIfAbsent(name, values);
-    return this;
-  }
+    @MonotonicNonNull
+    private CacheStatus cacheStatus;
 
-  @Override
-  @CanIgnoreReturnValue
-  public ResponseBuilder<T> removeHeaders() {
-    headersBuilder.clear();
-    return this;
-  }
-
-  @Override
-  @CanIgnoreReturnValue
-  public ResponseBuilder<T> removeHeader(String name) {
-    headersBuilder.remove(name);
-    return this;
-  }
-
-  @Override
-  @CanIgnoreReturnValue
-  public ResponseBuilder<T> removeHeadersIf(BiPredicate<String, String> filter) {
-    headersBuilder.removeIf(filter);
-    return this;
-  }
-
-  @CanIgnoreReturnValue
-  public ResponseBuilder<T> renameHeader(String name, String newName) {
-    headersBuilder.rename(name, newName);
-    return this;
-  }
-
-  @CanIgnoreReturnValue
-  public ResponseBuilder<T> request(HttpRequest request) {
-    this.request = requireNonNull(request);
-    return this;
-  }
-
-  @CanIgnoreReturnValue
-  public ResponseBuilder<T> timeRequestSent(Instant timeRequestSent) {
-    this.timeRequestSent = requireNonNull(timeRequestSent);
-    return this;
-  }
-
-  @CanIgnoreReturnValue
-  public ResponseBuilder<T> timeResponseReceived(Instant timeResponseReceived) {
-    this.timeResponseReceived = requireNonNull(timeResponseReceived);
-    return this;
-  }
-
-  @CanIgnoreReturnValue
-  @SuppressWarnings("unchecked")
-  public <U> ResponseBuilder<U> body(@Nullable U body) {
-    this.body = body;
-    return (ResponseBuilder<U>) this;
-  }
-
-  @CanIgnoreReturnValue
-  public ResponseBuilder<T> dropBody() {
-    return body(null);
-  }
-
-  @CanIgnoreReturnValue
-  public ResponseBuilder<T> sslSession(@Nullable SSLSession sslSession) {
-    this.sslSession = sslSession;
-    return this;
-  }
-
-  @CanIgnoreReturnValue
-  public ResponseBuilder<T> previousResponse(@Nullable HttpResponse<T> previousResponse) {
-    this.previousResponse = previousResponse;
-    return this;
-  }
-
-  @CanIgnoreReturnValue
-  public ResponseBuilder<T> networkResponse(@Nullable TrackedResponse<?> networkResponse) {
-    this.networkResponse = networkResponse;
-    return this;
-  }
-
-  @CanIgnoreReturnValue
-  public ResponseBuilder<T> cacheResponse(@Nullable TrackedResponse<?> cacheResponse) {
-    this.cacheResponse = cacheResponse;
-    return this;
-  }
-
-  @CanIgnoreReturnValue
-  public ResponseBuilder<T> cacheStatus(CacheStatus cacheStatus) {
-    this.cacheStatus = requireNonNull(cacheStatus);
-    return this;
-  }
-
-  @SuppressWarnings("unchecked")
-  public HttpResponse<T> build() {
-    if (cacheStatus != null) {
-      return buildCacheAwareResponse();
+    private ResponseBuilder() {
     }
-    if (timeRequestSent != null || timeResponseReceived != null) {
-      return buildTrackedResponse();
+
+    @CanIgnoreReturnValue
+    public ResponseBuilder<T> apply(Consumer<? super ResponseBuilder<T>> mutator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return new HttpResponseImpl<>(
-        statusCode,
-        ensureSetOrElseGet(uri, () -> request != null ? request.uri() : null, "uri"),
-        ensureSetOrElseGet(
-            version,
-            () -> request != null ? request.version().orElse(Version.HTTP_1_1) : Version.HTTP_1_1,
-            "version"),
-        headersBuilder.build(),
-        ensureSet(request, "request"),
-        (T) body,
-        sslSession,
-        previousResponse);
-  }
 
-  @SuppressWarnings("unchecked")
-  public TrackedResponse<T> buildTrackedResponse() {
-    if (cacheStatus != null) {
-      return buildCacheAwareResponse();
+    @CanIgnoreReturnValue
+    public ResponseBuilder<T> statusCode(int statusCode) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return new TrackedResponseImpl<>(
-        statusCode,
-        ensureSetOrElseGet(uri, () -> request != null ? request.uri() : null, "uri"),
-        ensureSetOrElseGet(
-            version,
-            () -> request != null ? request.version().orElse(Version.HTTP_1_1) : Version.HTTP_1_1,
-            "version"),
-        headersBuilder.build(),
-        ensureSet(request, "request"),
-        (T) body,
-        sslSession,
-        previousResponse,
-        ensureSet(timeRequestSent, "timeRequestSent"),
-        ensureSet(timeResponseReceived, "timeResponseReceived"));
-  }
 
-  @SuppressWarnings("unchecked")
-  public CacheAwareResponse<T> buildCacheAwareResponse() {
-    return new CacheAwareResponseImpl<>(
-        statusCode,
-        ensureSetOrElseGet(uri, () -> request != null ? request.uri() : null, "uri"),
-        ensureSetOrElseGet(
-            version,
-            () -> request != null ? request.version().orElse(Version.HTTP_1_1) : Version.HTTP_1_1,
-            "version"),
-        headersBuilder.build(),
-        ensureSet(request, "request"),
-        (T) body,
-        sslSession,
-        previousResponse,
-        ensureSet(timeRequestSent, "timeRequestSent"),
-        ensureSet(timeResponseReceived, "timeResponseReceived"),
-        networkResponse,
-        cacheResponse,
-        ensureSet(cacheStatus, "cacheStatus"));
-  }
-
-  @CanIgnoreReturnValue
-  private ResponseBuilder<T> headers(HttpHeaders headers, boolean bypassHeaderValidation) {
-    if (bypassHeaderValidation) {
-      headersBuilder.addAllLenient(headers);
-    } else {
-      headersBuilder.addAll(headers);
+    @CanIgnoreReturnValue
+    public ResponseBuilder<T> uri(URI uri) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return this;
-  }
 
-  /** Returns a new {@code ResponseBuilder}. */
-  public static <T> ResponseBuilder<T> create() {
-    return new ResponseBuilder<>();
-  }
-
-  /** Returns a new {@code ResponseBuilder} that copies the given response's state. */
-  public static <T> ResponseBuilder<T> from(HttpResponse<T> response) {
-    var builder =
-        new ResponseBuilder<>()
-            .statusCode(response.statusCode())
-            .uri(response.uri())
-            .version(response.version())
-            .headers(response.headers(), isTrusted(response))
-            .request(response.request())
-            .body(response.body());
-    response.previousResponse().ifPresent(builder::previousResponse);
-    response.sslSession().ifPresent(builder::sslSession);
-    if (response instanceof TrackedResponse<?>) {
-      var trackedResponse = ((TrackedResponse<?>) response);
-      builder
-          .timeRequestSent(trackedResponse.timeRequestSent())
-          .timeResponseReceived(trackedResponse.timeResponseReceived());
+    @CanIgnoreReturnValue
+    public ResponseBuilder<T> uri(String uri) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (response instanceof CacheAwareResponse<?>) {
-      var cacheAwareResponse = (CacheAwareResponse<?>) response;
-      builder
-          .networkResponse(cacheAwareResponse.networkResponse().orElse(null))
-          .cacheResponse(cacheAwareResponse.cacheResponse().orElse(null))
-          .cacheStatus(cacheAwareResponse.cacheStatus());
-    }
-    return builder;
-  }
 
-  private static boolean isTrusted(HttpResponse<?> response) {
-    return response instanceof HttpResponseImpl
-        || "java.net.http".equals(response.getClass().getModule().getName());
-  }
-
-  private static <T> @NonNull T ensureSet(@Nullable T property, String name) {
-    requireState(property != null, "%s is required", name);
-    return castNonNull(property);
-  }
-
-  private static <T> @NonNull T ensureSetOrElseGet(
-      @Nullable T property, Supplier<T> fallback, String name) {
-    return ensureSet(property != null ? property : fallback.get(), name);
-  }
-
-  private static class HttpResponseImpl<T> implements HttpResponse<T> {
-    private final int statusCode;
-    private final URI uri;
-    private final Version version;
-    private final HttpHeaders headers;
-    private final HttpRequest request;
-    private final @Nullable T body;
-    private final @Nullable SSLSession sslSession;
-    private final @Nullable HttpResponse<T> previousResponse;
-
-    HttpResponseImpl(
-        int statusCode,
-        URI uri,
-        Version version,
-        HttpHeaders headers,
-        HttpRequest request,
-        @Nullable T body,
-        @Nullable SSLSession sslSession,
-        @Nullable HttpResponse<T> previousResponse) {
-      this.statusCode = statusCode;
-      this.uri = uri;
-      this.version = version;
-      this.headers = headers;
-      this.request = request;
-      this.body = body;
-      this.sslSession = sslSession;
-      this.previousResponse = previousResponse;
+    @CanIgnoreReturnValue
+    public ResponseBuilder<T> version(Version version) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public int statusCode() {
-      return statusCode;
+    @CanIgnoreReturnValue
+    public ResponseBuilder<T> header(String name, String value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public HttpRequest request() {
-      return request;
+    @CanIgnoreReturnValue
+    public ResponseBuilder<T> headers(String... headers) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Optional<HttpResponse<T>> previousResponse() {
-      return Optional.ofNullable(previousResponse);
+    @CanIgnoreReturnValue
+    public ResponseBuilder<T> headers(HttpHeaders headers) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public HttpHeaders headers() {
-      return headers;
+    @CanIgnoreReturnValue
+    public ResponseBuilder<T> setHeader(String name, String value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    @SuppressWarnings("NullAway")
-    public T body() {
-      return body;
+    public ResponseBuilder<T> setHeader(String name, List<String> values) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Optional<SSLSession> sslSession() {
-      return Optional.ofNullable(sslSession);
+    public ResponseBuilder<T> setHeaderIfAbsent(String name, String value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public URI uri() {
-      return uri;
+    public ResponseBuilder<T> setHeaderIfAbsent(String name, List<String> values) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Version version() {
-      return version;
+    @CanIgnoreReturnValue
+    public ResponseBuilder<T> removeHeaders() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public String toString() {
-      return '(' + request.method() + " " + request.uri() + ") " + statusCode;
-    }
-  }
-
-  private static class TrackedResponseImpl<T> extends HttpResponseImpl<T>
-      implements TrackedResponse<T> {
-    private final Instant timeRequestSent;
-    private final Instant timeResponseReceived;
-
-    TrackedResponseImpl(
-        int statusCode,
-        URI uri,
-        Version version,
-        HttpHeaders headers,
-        HttpRequest request,
-        @Nullable T body,
-        @Nullable SSLSession sslSession,
-        @Nullable HttpResponse<T> previousResponse,
-        Instant timeRequestSent,
-        Instant timeResponseReceived) {
-      super(statusCode, uri, version, headers, request, body, sslSession, previousResponse);
-      this.timeRequestSent = timeRequestSent;
-      this.timeResponseReceived = timeResponseReceived;
+    @CanIgnoreReturnValue
+    public ResponseBuilder<T> removeHeader(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Instant timeRequestSent() {
-      return timeRequestSent;
+    @CanIgnoreReturnValue
+    public ResponseBuilder<T> removeHeadersIf(BiPredicate<String, String> filter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @Override
-    public Instant timeResponseReceived() {
-      return timeResponseReceived;
-    }
-  }
-
-  private static final class CacheAwareResponseImpl<T> extends TrackedResponseImpl<T>
-      implements CacheAwareResponse<T> {
-    private final @Nullable TrackedResponse<?> networkResponse;
-    private final @Nullable TrackedResponse<?> cacheResponse;
-    private final CacheStatus cacheStatus;
-
-    CacheAwareResponseImpl(
-        int statusCode,
-        URI uri,
-        Version version,
-        HttpHeaders headers,
-        HttpRequest request,
-        @Nullable T body,
-        @Nullable SSLSession sslSession,
-        @Nullable HttpResponse<T> previousResponse,
-        Instant timeRequestSent,
-        Instant timeResponseReceived,
-        @Nullable TrackedResponse<?> networkResponse,
-        @Nullable TrackedResponse<?> cacheResponse,
-        CacheStatus cacheStatus) {
-      super(
-          statusCode,
-          uri,
-          version,
-          headers,
-          request,
-          body,
-          sslSession,
-          previousResponse,
-          timeRequestSent,
-          timeResponseReceived);
-      this.networkResponse = networkResponse;
-      this.cacheResponse = cacheResponse;
-      this.cacheStatus = cacheStatus;
+    @CanIgnoreReturnValue
+    public ResponseBuilder<T> renameHeader(String name, String newName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @Override
-    public Optional<TrackedResponse<?>> networkResponse() {
-      return Optional.ofNullable(networkResponse);
+    @CanIgnoreReturnValue
+    public ResponseBuilder<T> request(HttpRequest request) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @Override
-    public Optional<TrackedResponse<?>> cacheResponse() {
-      return Optional.ofNullable(cacheResponse);
+    @CanIgnoreReturnValue
+    public ResponseBuilder<T> timeRequestSent(Instant timeRequestSent) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @Override
-    public CacheStatus cacheStatus() {
-      return cacheStatus;
+    @CanIgnoreReturnValue
+    public ResponseBuilder<T> timeResponseReceived(Instant timeResponseReceived) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @CanIgnoreReturnValue
+    @SuppressWarnings("unchecked")
+    public <U> ResponseBuilder<U> body(@Nullable U body) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @CanIgnoreReturnValue
+    public ResponseBuilder<T> dropBody() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @CanIgnoreReturnValue
+    public ResponseBuilder<T> sslSession(@Nullable SSLSession sslSession) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @CanIgnoreReturnValue
+    public ResponseBuilder<T> previousResponse(@Nullable HttpResponse<T> previousResponse) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @CanIgnoreReturnValue
+    public ResponseBuilder<T> networkResponse(@Nullable TrackedResponse<?> networkResponse) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @CanIgnoreReturnValue
+    public ResponseBuilder<T> cacheResponse(@Nullable TrackedResponse<?> cacheResponse) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @CanIgnoreReturnValue
+    public ResponseBuilder<T> cacheStatus(CacheStatus cacheStatus) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("unchecked")
+    public HttpResponse<T> build() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("unchecked")
+    public TrackedResponse<T> buildTrackedResponse() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("unchecked")
+    public CacheAwareResponse<T> buildCacheAwareResponse() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @CanIgnoreReturnValue
+    private ResponseBuilder<T> headers(HttpHeaders headers, boolean bypassHeaderValidation) {
+        if (bypassHeaderValidation) {
+            headersBuilder.addAllLenient(headers);
+        } else {
+            headersBuilder.addAll(headers);
+        }
+        return this;
+    }
+
+    /**
+     * Returns a new {@code ResponseBuilder}.
+     */
+    public static <T> ResponseBuilder<T> create() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Returns a new {@code ResponseBuilder} that copies the given response's state.
+     */
+    public static <T> ResponseBuilder<T> from(HttpResponse<T> response) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private static boolean isTrusted(HttpResponse<?> response) {
+        return response instanceof HttpResponseImpl || "java.net.http".equals(response.getClass().getModule().getName());
+    }
+
+    @NonNull
+    private static <T> T ensureSet(@Nullable T property, String name) {
+        requireState(property != null, "%s is required", name);
+        return castNonNull(property);
+    }
+
+    @NonNull
+    private static <T> T ensureSetOrElseGet(@Nullable T property, Supplier<T> fallback, String name) {
+        return ensureSet(property != null ? property : fallback.get(), name);
+    }
+
+    private static class HttpResponseImpl<T> implements HttpResponse<T> {
+
+        private final int statusCode;
+
+        private final URI uri;
+
+        private final Version version;
+
+        private final HttpHeaders headers;
+
+        private final HttpRequest request;
+
+        @Nullable
+        private final T body;
+
+        @Nullable
+        private final SSLSession sslSession;
+
+        @Nullable
+        private final HttpResponse<T> previousResponse;
+
+        HttpResponseImpl(int statusCode, URI uri, Version version, HttpHeaders headers, HttpRequest request, @Nullable T body, @Nullable SSLSession sslSession, @Nullable HttpResponse<T> previousResponse) {
+            this.statusCode = statusCode;
+            this.uri = uri;
+            this.version = version;
+            this.headers = headers;
+            this.request = request;
+            this.body = body;
+            this.sslSession = sslSession;
+            this.previousResponse = previousResponse;
+        }
+
+        @Override
+        public int statusCode() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public HttpRequest request() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public Optional<HttpResponse<T>> previousResponse() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public HttpHeaders headers() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        @SuppressWarnings("NullAway")
+        public T body() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public Optional<SSLSession> sslSession() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public URI uri() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public Version version() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public String toString() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    private static class TrackedResponseImpl<T> extends HttpResponseImpl<T> implements TrackedResponse<T> {
+
+        private final Instant timeRequestSent;
+
+        private final Instant timeResponseReceived;
+
+        TrackedResponseImpl(int statusCode, URI uri, Version version, HttpHeaders headers, HttpRequest request, @Nullable T body, @Nullable SSLSession sslSession, @Nullable HttpResponse<T> previousResponse, Instant timeRequestSent, Instant timeResponseReceived) {
+            super(statusCode, uri, version, headers, request, body, sslSession, previousResponse);
+            this.timeRequestSent = timeRequestSent;
+            this.timeResponseReceived = timeResponseReceived;
+        }
+
+        @Override
+        public Instant timeRequestSent() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public Instant timeResponseReceived() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    private static final class CacheAwareResponseImpl<T> extends TrackedResponseImpl<T> implements CacheAwareResponse<T> {
+
+        @Nullable
+        private final TrackedResponse<?> networkResponse;
+
+        @Nullable
+        private final TrackedResponse<?> cacheResponse;
+
+        private final CacheStatus cacheStatus;
+
+        CacheAwareResponseImpl(int statusCode, URI uri, Version version, HttpHeaders headers, HttpRequest request, @Nullable T body, @Nullable SSLSession sslSession, @Nullable HttpResponse<T> previousResponse, Instant timeRequestSent, Instant timeResponseReceived, @Nullable TrackedResponse<?> networkResponse, @Nullable TrackedResponse<?> cacheResponse, CacheStatus cacheStatus) {
+            super(statusCode, uri, version, headers, request, body, sslSession, previousResponse, timeRequestSent, timeResponseReceived);
+            this.networkResponse = networkResponse;
+            this.cacheResponse = cacheResponse;
+            this.cacheStatus = cacheStatus;
+        }
+
+        @Override
+        public Optional<TrackedResponse<?>> networkResponse() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public Optional<TrackedResponse<?>> cacheResponse() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public CacheStatus cacheStatus() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

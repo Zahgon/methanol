@@ -19,11 +19,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.spi;
 
 import static java.util.Objects.requireNonNull;
-
 import com.github.mizosoft.methanol.internal.concurrent.Lazy;
 import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
@@ -31,37 +29,35 @@ import java.util.*;
 import java.util.stream.Collectors;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
-/** An object that loads {@literal &} caches service providers. */
+/**
+ * An object that loads {@literal &} caches service providers.
+ */
 public final class ServiceProviders<S> {
-  private static final Logger logger = System.getLogger(ServiceProviders.class.getName());
 
-  private final Lazy<List<S>> providers;
+    private static final Logger logger = System.getLogger(ServiceProviders.class.getName());
 
-  public ServiceProviders(Class<S> service) {
-    requireNonNull(service);
-    this.providers = Lazy.of(() -> loadProviders(service));
-  }
+    private final Lazy<List<S>> providers;
 
-  public List<S> get() {
-    return providers.get();
-  }
-
-  private static <U> List<U> loadProviders(Class<U> service) {
-    return ServiceLoader.load(service, service.getClassLoader()).stream()
-        .map(ServiceProviders::tryGet)
-        .filter(Objects::nonNull)
-        .collect(Collectors.toUnmodifiableList());
-  }
-
-  private static <U> @Nullable U tryGet(ServiceLoader.Provider<U> provider) {
-    try {
-      return provider.get();
-    } catch (ServiceConfigurationError error) {
-      logger.log(
-          Level.WARNING,
-          "Provider <" + provider.type() + "> will be ignored as it couldn't be instantiated",
-          error);
-      return null;
+    public ServiceProviders(Class<S> service) {
+        requireNonNull(service);
+        this.providers = Lazy.of(() -> loadProviders(service));
     }
-  }
+
+    public List<S> get() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private static <U> List<U> loadProviders(Class<U> service) {
+        return ServiceLoader.load(service, service.getClassLoader()).stream().map(ServiceProviders::tryGet).filter(Objects::nonNull).collect(Collectors.toUnmodifiableList());
+    }
+
+    @Nullable
+    private static <U> U tryGet(ServiceLoader.Provider<U> provider) {
+        try {
+            return provider.get();
+        } catch (ServiceConfigurationError error) {
+            logger.log(Level.WARNING, "Provider <" + provider.type() + "> will be ignored as it couldn't be instantiated", error);
+            return null;
+        }
+    }
 }

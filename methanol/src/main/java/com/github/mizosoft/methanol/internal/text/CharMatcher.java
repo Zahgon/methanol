@@ -19,48 +19,46 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.text;
 
 import static com.github.mizosoft.methanol.internal.Validate.requireArgument;
 
-/** Char matching API to use internally. */
+/**
+ * Char matching API to use internally.
+ */
 public interface CharMatcher {
-  boolean matches(char c);
 
-  default boolean allMatch(CharSequence s) {
-    return s.chars().allMatch(i -> matches((char) i));
-  }
+    boolean matches(char c);
 
-  default CharMatcher or(CharMatcher other) {
-    return c -> matches(c) || other.matches(c);
-  }
+    default boolean allMatch(CharSequence s) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static CharMatcher letters() {
-    return c -> {
-      char lower = Character.toLowerCase(c);
-      return lower >= 'a' && lower <= 'z';
-    };
-  }
+    default CharMatcher or(CharMatcher other) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static CharMatcher digits() {
-    return c -> c >= '0' && c <= '9';
-  }
+    static CharMatcher letters() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static CharMatcher lettersOrDigits() {
-    return letters().or(digits());
-  }
+    static CharMatcher digits() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static CharMatcher anyOf(String chars) {
-    return c -> chars.indexOf(c) >= 0;
-  }
+    static CharMatcher lettersOrDigits() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static CharMatcher withinClosedRange(int c1, int c2) {
-    requireArgument((c1 | c2 | (c2 - c1)) >= 0, "illegal range [%d, %d]", c1, c2);
-    return c -> c >= c1 && c <= c2;
-  }
+    static CharMatcher anyOf(String chars) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static CharMatcher is(int c) {
-    return x -> c == x;
-  }
+    static CharMatcher withinClosedRange(int c1, int c2) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static CharMatcher is(int c) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

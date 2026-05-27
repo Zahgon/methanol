@@ -19,17 +19,18 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.util;
 
 public final class Compare {
-  private Compare() {}
 
-  public static <T extends Comparable<T>> T max(T left, T right) {
-    return left.compareTo(right) >= 0 ? left : right;
-  }
+    private Compare() {
+    }
 
-  public static <T extends Comparable<T>> T min(T left, T right) {
-    return left.compareTo(right) <= 0 ? left : right;
-  }
+    public static <T extends Comparable<T>> T max(T left, T right) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static <T extends Comparable<T>> T min(T left, T right) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

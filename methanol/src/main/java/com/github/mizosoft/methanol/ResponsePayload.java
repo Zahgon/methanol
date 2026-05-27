@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol;
 
 import java.io.IOException;
@@ -55,45 +54,56 @@ import java.util.concurrent.CompletableFuture;
  */
 public interface ResponsePayload extends AutoCloseable {
 
-  /** Returns true if this payload has the given media type. */
-  boolean is(MediaType mediaType);
+    /**
+     * Returns true if this payload has the given media type.
+     */
+    boolean is(MediaType mediaType);
 
-  /** Returns true if this payload has any of the given media types. */
-  default boolean isAnyOf(MediaType... mediaTypes) {
-    for (var mediaType : mediaTypes) {
-      if (is(mediaType)) {
-        return true;
-      }
+    /**
+     * Returns true if this payload has any of the given media types.
+     */
+    default boolean isAnyOf(MediaType... mediaTypes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return false;
-  }
 
-  /** Converts this payload into an object of type {@code T}. */
-  default <T> T to(Class<T> type) throws IOException, InterruptedException {
-    return to(TypeRef.of(type));
-  }
+    /**
+     * Converts this payload into an object of type {@code T}.
+     */
+    default <T> T to(Class<T> type) throws IOException, InterruptedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Converts this payload into an object of (possibly generic) type {@code T}. */
-  <T> T to(TypeRef<T> typeRef) throws IOException, InterruptedException;
+    /**
+     * Converts this payload into an object of (possibly generic) type {@code T}.
+     */
+    <T> T to(TypeRef<T> typeRef) throws IOException, InterruptedException;
 
-  /** Converts this payload using the given body handler. */
-  <T> T handleWith(BodyHandler<T> bodyHandler) throws IOException, InterruptedException;
+    /**
+     * Converts this payload using the given body handler.
+     */
+    <T> T handleWith(BodyHandler<T> bodyHandler) throws IOException, InterruptedException;
 
-  /** Asynchronously converts this payload into an object of type {@code T}. */
-  default <T> CompletableFuture<T> toAsync(Class<T> type) {
-    return toAsync(TypeRef.of(type));
-  }
+    /**
+     * Asynchronously converts this payload into an object of type {@code T}.
+     */
+    default <T> CompletableFuture<T> toAsync(Class<T> type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Asynchronously converts this payload into an object of (possibly generic) type {@code T}. */
-  <T> CompletableFuture<T> toAsync(TypeRef<T> typeRef);
+    /**
+     * Asynchronously converts this payload into an object of (possibly generic) type {@code T}.
+     */
+    <T> CompletableFuture<T> toAsync(TypeRef<T> typeRef);
 
-  /** Asynchronously converts this payload using the given body handler. */
-  <T> CompletableFuture<T> handleWithAsync(BodyHandler<T> bodyHandler);
+    /**
+     * Asynchronously converts this payload using the given body handler.
+     */
+    <T> CompletableFuture<T> handleWithAsync(BodyHandler<T> bodyHandler);
 
-  /**
-   * Makes sure the resources held by this payload are released. If the payload has been consumed,
-   * this method does nothing.
-   */
-  @Override
-  void close();
+    /**
+     * Makes sure the resources held by this payload are released. If the payload has been consumed,
+     * this method does nothing.
+     */
+    @Override
+    void close();
 }

@@ -19,29 +19,24 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.function;
 
 import com.github.mizosoft.methanol.internal.function.Unchecked;
 import java.util.concurrent.CompletionException;
 import java.util.function.Consumer;
 
-/** A consumer that permits throwing a checked {@code Exception}. */
+/**
+ * A consumer that permits throwing a checked {@code Exception}.
+ */
 public interface ThrowingConsumer<T> {
-  void accept(T t) throws Exception;
 
-  /**
-   * Converts this consumer to a {@link Consumer<T>}. If this consumer throws a checked exception,
-   * the returned consumer wraps the former in a {@link java.util.concurrent.CompletionException}.
-   */
-  default Consumer<T> toUnchecked() {
-    return t -> {
-      try {
-        accept(t);
-      } catch (Exception e) {
-        Unchecked.propagateIfUnchecked(e);
-        throw new CompletionException(e);
-      }
-    };
-  }
+    void accept(T t) throws Exception;
+
+    /**
+     * Converts this consumer to a {@link Consumer<T>}. If this consumer throws a checked exception,
+     * the returned consumer wraps the former in a {@link java.util.concurrent.CompletionException}.
+     */
+    default Consumer<T> toUnchecked() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

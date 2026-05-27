@@ -19,14 +19,12 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.decoder;
 
 import static com.github.mizosoft.methanol.internal.Validate.castNonNull;
 import static com.github.mizosoft.methanol.internal.Validate.requireArgument;
 import static com.github.mizosoft.methanol.internal.Validate.requireState;
 import static java.util.Objects.requireNonNull;
-
 import com.github.mizosoft.methanol.BodyDecoder;
 import com.github.mizosoft.methanol.decoder.AsyncDecoder.ByteSink;
 import com.github.mizosoft.methanol.decoder.AsyncDecoder.ByteSource;
@@ -55,282 +53,210 @@ import org.checkerframework.checker.nullness.qual.Nullable;
  * downstream with an {@code IOException} on such case. The decoder is closed on either normal or
  * exceptional completion or on cancellation from downstream.
  */
-@SuppressWarnings("ReferenceEquality") // ByteBuffer sentinels.
+// ByteBuffer sentinels.
+@SuppressWarnings("ReferenceEquality")
 public final class AsyncBodyDecoder<T> implements BodyDecoder<T> {
-  private final AsyncDecoder decoder;
-  private final BodySubscriber<T> downstream;
-  private final Executor executor;
-  private final boolean isDefaultExecutor;
 
-  private final Upstream upstream = new Upstream();
-  private final Prefetcher prefetcher = new Prefetcher();
-  private final QueueByteSource source = new QueueByteSource();
-  private final StackByteSink sink;
+    private final AsyncDecoder decoder;
 
-  private @MonotonicNonNull SubscriptionImpl downstreamSubscription;
+    private final BodySubscriber<T> downstream;
 
-  /**
-   * Whether this subscriber has been completed. That's good to know as there's a case where we
-   * complete ourselves (if the decoder throws), and upstream might not detect cancellation right
-   * away.
-   */
-  private boolean completed;
+    private final Executor executor;
 
-  /** Creates an {@code AsyncBodyDecoder} in sync mode. */
-  public AsyncBodyDecoder(AsyncDecoder decoder, BodySubscriber<T> downstream) {
-    this(decoder, downstream, FlowSupport.SYNC_EXECUTOR, false, Utils.BUFFER_SIZE);
-  }
+    private final boolean isDefaultExecutor;
 
-  /** Creates an {@code AsyncBodyDecoder} that supplies downstream items in the given executor. */
-  public AsyncBodyDecoder(AsyncDecoder decoder, BodySubscriber<T> downstream, Executor executor) {
-    this(decoder, downstream, executor, true, Utils.BUFFER_SIZE);
-  }
+    private final Upstream upstream = new Upstream();
 
-  /** Creates an {@code AsyncBodyDecoder} that supplies downstream items in the given executor. */
-  public AsyncBodyDecoder(
-      AsyncDecoder decoder, BodySubscriber<T> downstream, Executor executor, int bufferSize) {
-    this(decoder, downstream, executor, true, bufferSize);
-  }
+    private final Prefetcher prefetcher = new Prefetcher();
 
-  private AsyncBodyDecoder(
-      AsyncDecoder decoder,
-      BodySubscriber<T> downstream,
-      Executor executor,
-      boolean isDefaultExecutor,
-      int bufferSize) {
-    this.decoder = requireNonNull(decoder);
-    this.downstream = requireNonNull(downstream);
-    this.executor = requireNonNull(executor);
-    this.isDefaultExecutor = isDefaultExecutor;
-    this.sink = new StackByteSink(bufferSize);
-    requireArgument(bufferSize > 0, "Expected a positive buffer size: %d", bufferSize);
-  }
+    private final QueueByteSource source = new QueueByteSource();
 
-  /** Returns the underlying {@code AsyncDecoder}. */
-  public AsyncDecoder asyncDecoder() {
-    return decoder;
-  }
+    private final StackByteSink sink;
 
-  @Override
-  public String encoding() {
-    return decoder.encoding();
-  }
+    @MonotonicNonNull
+    private SubscriptionImpl downstreamSubscription;
 
-  @Override
-  public Optional<Executor> executor() {
-    return isDefaultExecutor ? Optional.of(executor) : Optional.empty();
-  }
+    /**
+     * Whether this subscriber has been completed. That's good to know as there's a case where we
+     * complete ourselves (if the decoder throws), and upstream might not detect cancellation right
+     * away.
+     */
+    private boolean completed;
 
-  @Override
-  public BodySubscriber<T> downstream() {
-    return downstream;
-  }
-
-  @Override
-  public void onSubscribe(Subscription upstreamSubscription) {
-    requireNonNull(upstreamSubscription);
-    if (upstream.setOrCancel(upstreamSubscription)) {
-      var subscription = new SubscriptionImpl();
-      downstreamSubscription = subscription;
-      prefetcher.initialize(upstream);
-      subscription.fireOrKeepAlive(); // Call downstream's onSubscribe().
-    }
-  }
-
-  @Override
-  public void onNext(List<ByteBuffer> buffers) {
-    requireNonNull(buffers);
-    if (completed) {
-      return;
+    /**
+     * Creates an {@code AsyncBodyDecoder} in sync mode.
+     */
+    public AsyncBodyDecoder(AsyncDecoder decoder, BodySubscriber<T> downstream) {
+        this(decoder, downstream, FlowSupport.SYNC_EXECUTOR, false, Utils.BUFFER_SIZE);
     }
 
-    source.push(buffers);
-    try {
-      decoder.decode(source, sink);
-    } catch (Throwable t) {
-      upstream.cancel();
-      onError(t);
-      return;
+    /**
+     * Creates an {@code AsyncBodyDecoder} that supplies downstream items in the given executor.
+     */
+    public AsyncBodyDecoder(AsyncDecoder decoder, BodySubscriber<T> downstream, Executor executor) {
+        this(decoder, downstream, executor, true, Utils.BUFFER_SIZE);
     }
 
-    // If sink::slice results in an empty list, we'd still want to push it to the queue so that poll() knows we received
-    // a corresponding item & updates the prefetch policy correctly.
-    subscription().submit(sink.slice(false));
-  }
-
-  @Override
-  public void onError(Throwable throwable) {
-    requireNonNull(throwable);
-    if (completed) {
-      return;
+    /**
+     * Creates an {@code AsyncBodyDecoder} that supplies downstream items in the given executor.
+     */
+    public AsyncBodyDecoder(AsyncDecoder decoder, BodySubscriber<T> downstream, Executor executor, int bufferSize) {
+        this(decoder, downstream, executor, true, bufferSize);
     }
 
-    completed = true;
-    upstream.clear();
-    subscription().fireOrKeepAliveOnError(throwable);
-  }
-
-  @Override
-  public void onComplete() {
-    if (completed) {
-      return;
+    private AsyncBodyDecoder(AsyncDecoder decoder, BodySubscriber<T> downstream, Executor executor, boolean isDefaultExecutor, int bufferSize) {
+        this.decoder = requireNonNull(decoder);
+        this.downstream = requireNonNull(downstream);
+        this.executor = requireNonNull(executor);
+        this.isDefaultExecutor = isDefaultExecutor;
+        this.sink = new StackByteSink(bufferSize);
+        requireArgument(bufferSize > 0, "Expected a positive buffer size: %d", bufferSize);
     }
 
-    completed = true;
-    upstream.clear();
-    try (decoder) {
-      // Acknowledge final decode round.
-      source.complete();
-      decoder.decode(source, sink);
-      if (source.hasRemaining()) {
-        throw new IOException("un-exhausted bytes after final source: " + source.remaining());
-      }
-    } catch (IOException e) {
-      subscription().fireOrKeepAliveOnError(e);
-      return;
-    }
-
-    var remaining = sink.slice(true);
-    if (remaining.isEmpty()) {
-      subscription().complete();
-    } else {
-      subscription().submitAndComplete(remaining);
-    }
-  }
-
-  private SubscriptionImpl subscription() {
-    var subscription = downstreamSubscription;
-    requireState(subscription != null, "onSubscribe() expected");
-    return castNonNull(subscription);
-  }
-
-  /** A {@code ByteSource} that maintains a queue of buffers consumed sequentially. */
-  private static final class QueueByteSource implements ByteSource {
-    private static final ByteBuffer NO_INPUT = ByteBuffer.allocate(0);
-
-    private final Queue<ByteBuffer> sourceBuffers = new ArrayDeque<>();
-    private boolean complete;
-
-    QueueByteSource() {}
-
-    @Override
-    public ByteBuffer currentSource() {
-      ByteBuffer head;
-      while ((head = sourceBuffers.peek()) != null && !head.hasRemaining()) {
-        sourceBuffers.remove();
-      }
-      return head != null ? head : NO_INPUT;
+    /**
+     * Returns the underlying {@code AsyncDecoder}.
+     */
+    public AsyncDecoder asyncDecoder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public long remaining() {
-      long sum = 0;
-      for (var b : sourceBuffers) {
-        sum += b.remaining();
-      }
-      return sum;
+    public String encoding() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public boolean hasRemaining() {
-      return currentSource() != NO_INPUT;
+    public Optional<Executor> executor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public boolean finalSource() {
-      return complete;
-    }
-
-    void push(List<ByteBuffer> buffers) {
-      sourceBuffers.addAll(buffers);
-    }
-
-    void complete() {
-      complete = true;
-    }
-  }
-
-  /** A {@code ByteSink} that maintains a stack of buffers that are allocated when needed. */
-  private static final class StackByteSink implements ByteSink {
-    private final List<ByteBuffer> sinkBuffers = new ArrayList<>();
-
-    private final int bufferSize;
-
-    StackByteSink(int bufferSize) {
-      this.bufferSize = bufferSize;
+    public BodySubscriber<T> downstream() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public ByteBuffer currentSink() {
-      int size = sinkBuffers.size();
-      var last = size > 0 ? sinkBuffers.get(size - 1) : null;
-      if (last == null || !last.hasRemaining()) {
-        last = ByteBuffer.allocate(bufferSize);
-        sinkBuffers.add(last);
-      }
-      return last;
-    }
-
-    List<ByteBuffer> slice(boolean finished) {
-      if (sinkBuffers.isEmpty()) {
-        return List.of();
-      }
-
-      // If the last buffer is incomplete, it is only submitted if finished is true provided it has
-      // some bytes.
-      int size = sinkBuffers.size();
-      int sliceSize = size;
-      var last = sinkBuffers.get(size - 1);
-      if (last.hasRemaining() && (!finished || last.position() == 0)) {
-        sliceSize--; // Do not submit.
-      }
-      var slice = sinkBuffers.subList(0, sliceSize);
-      var snapshot =
-          slice.stream().map(ByteBuffer::asReadOnlyBuffer).collect(Collectors.toUnmodifiableList());
-      snapshot.forEach(ByteBuffer::flip); // Flip for downstream to read.
-      slice.clear(); // Drop references.
-      return snapshot;
-    }
-  }
-
-  private final class SubscriptionImpl extends AbstractQueueSubscription<List<ByteBuffer>> {
-    SubscriptionImpl() {
-      super(downstream, executor);
+    public void onSubscribe(Subscription upstreamSubscription) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    protected @Nullable List<ByteBuffer> poll() {
-      List<ByteBuffer> next;
-      while ((next = super.poll()) != null) {
-        prefetcher.update(upstream);
-        if (!next.isEmpty()) {
-          return next;
+    public void onNext(List<ByteBuffer> buffers) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void onError(Throwable throwable) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void onComplete() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private SubscriptionImpl subscription() {
+        var subscription = downstreamSubscription;
+        requireState(subscription != null, "onSubscribe() expected");
+        return castNonNull(subscription);
+    }
+
+    /**
+     * A {@code ByteSource} that maintains a queue of buffers consumed sequentially.
+     */
+    private static final class QueueByteSource implements ByteSource {
+
+        private static final ByteBuffer NO_INPUT = ByteBuffer.allocate(0);
+
+        private final Queue<ByteBuffer> sourceBuffers = new ArrayDeque<>();
+
+        private boolean complete;
+
+        QueueByteSource() {
         }
-      }
-      return null;
+
+        @Override
+        public ByteBuffer currentSource() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public long remaining() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public boolean hasRemaining() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public boolean finalSource() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        void push(List<ByteBuffer> buffers) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        void complete() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    @Override
-    protected void submit(List<ByteBuffer> item) {
-      super.submit(item);
+    /**
+     * A {@code ByteSink} that maintains a stack of buffers that are allocated when needed.
+     */
+    private static final class StackByteSink implements ByteSink {
+
+        private final List<ByteBuffer> sinkBuffers = new ArrayList<>();
+
+        private final int bufferSize;
+
+        StackByteSink(int bufferSize) {
+            this.bufferSize = bufferSize;
+        }
+
+        @Override
+        public ByteBuffer currentSink() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        List<ByteBuffer> slice(boolean finished) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    @Override
-    protected void submitAndComplete(List<ByteBuffer> lastItem) {
-      super.submitAndComplete(lastItem);
-    }
+    private final class SubscriptionImpl extends AbstractQueueSubscription<List<ByteBuffer>> {
 
-    @Override
-    protected void complete() {
-      super.complete();
-    }
+        SubscriptionImpl() {
+            super(downstream, executor);
+        }
 
-    @Override
-    protected void abort(boolean flowInterrupted) {
-      super.abort(flowInterrupted);
-      try (decoder) {
-        upstream.cancel(flowInterrupted);
-      }
+        @Override
+        @Nullable
+        protected List<ByteBuffer> poll() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        protected void submit(List<ByteBuffer> item) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        protected void submitAndComplete(List<ByteBuffer> lastItem) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        protected void complete() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        protected void abort(boolean flowInterrupted) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

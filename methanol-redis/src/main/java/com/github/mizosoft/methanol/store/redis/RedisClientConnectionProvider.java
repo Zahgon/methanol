@@ -19,11 +19,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.store.redis;
 
 import static java.util.Objects.requireNonNull;
-
 import com.github.mizosoft.methanol.internal.Utils;
 import io.lettuce.core.AbstractRedisClient;
 import io.lettuce.core.RedisClient;
@@ -41,87 +39,83 @@ import java.util.concurrent.CompletionStage;
  * A {@link RedisConnectionProvider} that creates connections using a provided subtype of {@link
  * AbstractRedisClient}.
  */
-abstract class RedisClientConnectionProvider<
-        CLIENT extends AbstractRedisClient, CONN extends StatefulConnection<String, ByteBuffer>>
-    implements RedisConnectionProvider<CONN> {
-  private static final RedisCodec<String, ByteBuffer> CODEC =
-      RedisCodec.of(StringCodec.UTF8, ByteBufferCodec.INSTANCE);
+abstract class RedisClientConnectionProvider<CLIENT extends AbstractRedisClient, CONN extends StatefulConnection<String, ByteBuffer>> implements RedisConnectionProvider<CONN> {
 
-  final CLIENT client;
-  final boolean closeClient;
+    private static final RedisCodec<String, ByteBuffer> CODEC = RedisCodec.of(StringCodec.UTF8, ByteBufferCodec.INSTANCE);
 
-  RedisClientConnectionProvider(CLIENT client, boolean closeClient) {
-    this.client = requireNonNull(client);
-    this.closeClient = closeClient;
-  }
+    final CLIENT client;
 
-  @Override
-  public void release(CONN connection) {
-    connection.close();
-  }
+    final boolean closeClient;
 
-  @Override
-  public void close() {
-    if (closeClient) {
-      client.close();
-    }
-  }
-
-  static final class RedisStandaloneConnectionProvider
-      extends RedisClientConnectionProvider<
-          RedisClient, StatefulRedisConnection<String, ByteBuffer>> {
-    private final RedisURI redisUri;
-
-    RedisStandaloneConnectionProvider(RedisURI redisUri, RedisClient client, boolean closeClient) {
-      super(client, closeClient);
-      this.redisUri = requireNonNull(redisUri);
+    RedisClientConnectionProvider(CLIENT client, boolean closeClient) {
+        this.client = requireNonNull(client);
+        this.closeClient = closeClient;
     }
 
     @Override
-    public CompletionStage<StatefulRedisConnection<String, ByteBuffer>> connectAsync() {
-      return client.connectAsync(CODEC, redisUri);
-    }
-  }
-
-  static final class RedisClusterConnectionProvider
-      extends RedisClientConnectionProvider<
-          RedisClusterClient, StatefulRedisClusterConnection<String, ByteBuffer>> {
-    RedisClusterConnectionProvider(RedisClusterClient client, boolean closeClient) {
-      super(client, closeClient);
+    public void release(CONN connection) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletionStage<StatefulRedisClusterConnection<String, ByteBuffer>> connectAsync() {
-      return client.refreshPartitionsAsync().thenCompose(__ -> client.connectAsync(CODEC));
-    }
-  }
-
-  private enum ByteBufferCodec implements RedisCodec<ByteBuffer, ByteBuffer> {
-    INSTANCE;
-
-    @Override
-    public ByteBuffer decodeKey(ByteBuffer bytes) {
-      return copy(bytes);
+    public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @Override
-    public ByteBuffer decodeValue(ByteBuffer bytes) {
-      return copy(bytes);
+    static final class RedisStandaloneConnectionProvider extends RedisClientConnectionProvider<RedisClient, StatefulRedisConnection<String, ByteBuffer>> {
+
+        private final RedisURI redisUri;
+
+        RedisStandaloneConnectionProvider(RedisURI redisUri, RedisClient client, boolean closeClient) {
+            super(client, closeClient);
+            this.redisUri = requireNonNull(redisUri);
+        }
+
+        @Override
+        public CompletionStage<StatefulRedisConnection<String, ByteBuffer>> connectAsync() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    @Override
-    public ByteBuffer encodeKey(ByteBuffer key) {
-      return copy(key);
+    static final class RedisClusterConnectionProvider extends RedisClientConnectionProvider<RedisClusterClient, StatefulRedisClusterConnection<String, ByteBuffer>> {
+
+        RedisClusterConnectionProvider(RedisClusterClient client, boolean closeClient) {
+            super(client, closeClient);
+        }
+
+        @Override
+        public CompletionStage<StatefulRedisClusterConnection<String, ByteBuffer>> connectAsync() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    @Override
-    public ByteBuffer encodeValue(ByteBuffer value) {
-      return copy(value);
-    }
+    private enum ByteBufferCodec implements RedisCodec<ByteBuffer, ByteBuffer> {
 
-    private static ByteBuffer copy(ByteBuffer source) {
-      // Don't update the position of the source buffer so that it can be re-consumed in retries.
-      return Utils.copy(source.duplicate());
+        INSTANCE;
+
+        @Override
+        public ByteBuffer decodeKey(ByteBuffer bytes) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public ByteBuffer decodeValue(ByteBuffer bytes) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public ByteBuffer encodeKey(ByteBuffer key) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public ByteBuffer encodeValue(ByteBuffer value) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        private static ByteBuffer copy(ByteBuffer source) {
+            // Don't update the position of the source buffer so that it can be re-consumed in retries.
+            return Utils.copy(source.duplicate());
+        }
     }
-  }
 }

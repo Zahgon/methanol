@@ -19,11 +19,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol;
 
 import static java.util.Objects.requireNonNull;
-
 import com.github.mizosoft.methanol.internal.spi.BodyDecoderFactoryProviders;
 import java.net.http.HttpResponse.BodySubscriber;
 import java.util.List;
@@ -54,68 +52,80 @@ import java.util.concurrent.Executor;
  */
 public interface BodyDecoder<T> extends BodySubscriber<T> {
 
-  /**
-   * Returns the encoding used by this decoder. This corresponds to the value of the {@code
-   * Content-Type} header.
-   */
-  String encoding();
-
-  /** Returns this decoder's executor if one is specified. */
-  Optional<Executor> executor();
-
-  /** Returns this decoder's downstream. */
-  BodySubscriber<T> downstream();
-
-  /**
-   * Returns the body's {@code CompletionStage}.
-   *
-   * @implSpec Since this subscriber only acts as a processing stage, the default implementation
-   *     returns the body completion stage of the downstream.
-   */
-  @Override
-  default CompletionStage<T> getBody() {
-    return downstream().getBody();
-  }
-
-  /**
-   * A factory of {@link BodyDecoder} instances for some defined encoding. {@code
-   * BodyDecoder.Factory} implementations are registered as service-providers by means described in
-   * the {@link java.util.ServiceLoader} class.
-   */
-  interface Factory {
-
-    /** Returns the encoding used by {@code BodyDecoders} created by this factory. */
+    /**
+     * Returns the encoding used by this decoder. This corresponds to the value of the {@code
+     * Content-Type} header.
+     */
     String encoding();
 
-    /** Creates a {@code BodyDecoder} with the given downstream. */
-    <T> BodyDecoder<T> create(BodySubscriber<T> downstream);
-
-    /** Creates a {@code BodyDecoder} with the given downstream and executor. */
-    <T> BodyDecoder<T> create(BodySubscriber<T> downstream, Executor executor);
+    /**
+     * Returns this decoder's executor if one is specified.
+     */
+    Optional<Executor> executor();
 
     /**
-     * Returns an immutable list of the registered factories.
+     * Returns this decoder's downstream.
+     */
+    BodySubscriber<T> downstream();
+
+    /**
+     * Returns the body's {@code CompletionStage}.
      *
-     * @throws java.util.ServiceConfigurationError if an error occurs while loading the registered
-     *     factories
+     * @implSpec Since this subscriber only acts as a processing stage, the default implementation
+     *     returns the body completion stage of the downstream.
      */
-    static List<Factory> installedFactories() {
-      return BodyDecoderFactoryProviders.factories();
+    @Override
+    default CompletionStage<T> getBody() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
-     * Returns an immutable map that case-insensitively maps encodings to their corresponding
-     * registered factories. If more than one factory is registered for a given encoding, it is
-     * unspecified which one ends up being in the map. However, decoders provided by this module are
-     * guaranteed to be overridden by ones registered by other modules for the same encoding.
+     * A factory of {@link BodyDecoder} instances for some defined encoding. {@code
+     * BodyDecoder.Factory} implementations are registered as service-providers by means described in
+     * the {@link java.util.ServiceLoader} class.
      */
-    static Map<String, Factory> installedBindings() {
-      return BodyDecoderFactoryProviders.bindings();
-    }
+    interface Factory {
 
-    /** Returns the factory registered for the given encoding, if any. */
-    static Optional<Factory> getFactory(String encoding) {
-      return Optional.ofNullable(installedBindings().get(requireNonNull(encoding)));
+        /**
+         * Returns the encoding used by {@code BodyDecoders} created by this factory.
+         */
+        String encoding();
+
+        /**
+         * Creates a {@code BodyDecoder} with the given downstream.
+         */
+        <T> BodyDecoder<T> create(BodySubscriber<T> downstream);
+
+        /**
+         * Creates a {@code BodyDecoder} with the given downstream and executor.
+         */
+        <T> BodyDecoder<T> create(BodySubscriber<T> downstream, Executor executor);
+
+        /**
+         * Returns an immutable list of the registered factories.
+         *
+         * @throws java.util.ServiceConfigurationError if an error occurs while loading the registered
+         *     factories
+         */
+        static List<Factory> installedFactories() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        /**
+         * Returns an immutable map that case-insensitively maps encodings to their corresponding
+         * registered factories. If more than one factory is registered for a given encoding, it is
+         * unspecified which one ends up being in the map. However, decoders provided by this module are
+         * guaranteed to be overridden by ones registered by other modules for the same encoding.
+         */
+        static Map<String, Factory> installedBindings() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        /**
+         * Returns the factory registered for the given encoding, if any.
+         */
+        static Optional<Factory> getFactory(String encoding) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.benchmarks;
 
 import com.github.mizosoft.methanol.internal.Utils;
@@ -63,199 +62,157 @@ import org.openjdk.jmh.runner.options.OptionsBuilder;
 @BenchmarkMode(Mode.Throughput)
 @State(Scope.Benchmark)
 public class StoreReadWriteBenchmark {
-  private static final int KEYS_COUNT = 2 << 6;
-  private static final int KEYS_COUNT_MASK = KEYS_COUNT - 1;
-  private static final int BUFFER_SIZE = 16 * 1024;
 
-  @Param public StoreType storeType;
+    private static final int KEYS_COUNT = 2 << 6;
 
-  @Param({"16384", "262144", "4194304", "67108864"})
-  public int dataSize;
+    private static final int KEYS_COUNT_MASK = KEYS_COUNT - 1;
 
-  private StoreContext context;
-  private Store store;
-  private String[] keys;
+    private static final int BUFFER_SIZE = 16 * 1024;
 
-  @Setup
-  public void setUp() throws IOException {
-    context =
-        StoreContext.of(
-            storeType == StoreType.DISK
-                ? new DiskStoreConfig(
-                    Long.MAX_VALUE,
-                    1,
-                    FileSystemType.SYSTEM,
-                    Execution.ASYNC,
-                    -1,
-                    false,
-                    false,
-                    false)
-                : StoreConfig.createDefault(storeType));
-    store = context.createAndRegisterStore();
-    keys = new String[KEYS_COUNT];
+    @Param
+    public StoreType storeType;
 
-    // The actual number of unique keys will be less than KEYS_COUNT.
-    var distribution = new ZipfDistribution(KEYS_COUNT, 1);
-    for (int i = 0; i < KEYS_COUNT; i++) {
-      keys[i] = "e" + distribution.sample();
-    }
-  }
+    @Param({ "16384", "262144", "4194304", "67108864" })
+    public int dataSize;
 
-  @TearDown
-  public void tearDown() throws Exception {
-    context.close();
-  }
+    private StoreContext context;
 
-  @Benchmark
-  public void read_singleThreaded(
-      ThreadLocalInt entryId, ReadDataState ignored, ReadDstState dstState, Blackhole blackhole)
-      throws IOException {
-    read(keys[entryId.getAndIncrement() & KEYS_COUNT_MASK], dstState, blackhole);
-  }
+    private Store store;
 
-  @Benchmark
-  public void write_singleThreaded(
-      ThreadLocalInt entryId, WriteMetadataState metadataState, WriteSrcsState srcsState)
-      throws IOException {
-    write(keys[entryId.getAndIncrement() & KEYS_COUNT_MASK], metadataState, srcsState);
-  }
-
-  @Benchmark
-  @Group("readWrite")
-  @GroupThreads(6)
-  public void readWrite_reader(
-      ThreadLocalInt entryId, ReadDataState ignored, ReadDstState dstState, Blackhole blackhole)
-      throws IOException {
-    read(keys[entryId.getAndIncrement() & KEYS_COUNT_MASK], dstState, blackhole);
-  }
-
-  @Benchmark
-  @Group("readWrite")
-  @GroupThreads(1) // Can only have one writer for the same entry.
-  public void readWrite_writer(
-      ThreadLocalInt entryId, WriteMetadataState metadataState, WriteSrcsState srcsState)
-      throws IOException {
-    write(keys[entryId.getAndIncrement() & KEYS_COUNT_MASK], metadataState, srcsState);
-  }
-
-  private void read(String key, ReadDstState dstState, Blackhole blackhole) throws IOException {
-    var dst = dstState.dst.duplicate();
-    try (var viewer = store.view(key).orElseThrow()) {
-      var reader = viewer.newReader();
-      int totalRead = 0;
-      int read;
-      while ((read = reader.read(dst.clear())) >= 0) {
-        blackhole.consume(dst.flip());
-        totalRead += read;
-      }
-      if (totalRead != dataSize) {
-        throw new AssertionError(
-            "Expected " + dataSize + " bytes to be read, instead read " + totalRead + " bytes");
-      }
-    }
-  }
-
-  private void write(String key, WriteMetadataState metadataState, WriteSrcsState srcsState)
-      throws IOException {
-    try (var editor = store.edit(key).orElseThrow()) {
-      var writer = editor.writer();
-      int totalWritten = 0;
-      for (var src : srcsState.srcs) {
-        // EntryWriter writes all given bytes.
-        totalWritten += writer.write(src.duplicate());
-      }
-      editor.commit(metadataState.metadata.duplicate());
-      if (totalWritten != dataSize) {
-        throw new AssertionError(
-            "Expected "
-                + dataSize
-                + " bytes to be written, instead wrote "
-                + totalWritten
-                + " bytes");
-      }
-    }
-  }
-
-  @State(Scope.Thread)
-  public static class ThreadLocalInt {
-    private int value;
-
-    int getAndIncrement() {
-      return value++ & KEYS_COUNT_MASK;
-    }
-  }
-
-  @State(Scope.Benchmark)
-  public static class DataState {
-    ByteBuffer data;
+    private String[] keys;
 
     @Setup
-    public void setUp(StoreReadWriteBenchmark benchmark) {
-      int dataSize = benchmark.dataSize;
-      data = ByteBuffer.allocate(dataSize);
-      TestUtils.newRandom().ints(dataSize, 0x21, 0x7F).forEach(i -> data.put((byte) i));
-      data.flip();
+    public void setUp() throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @State(Scope.Benchmark)
-  public static class ReadDataState {
-    @Setup
-    public void setUp(StoreReadWriteBenchmark benchmark, DataState dataState) throws IOException {
-      // Populate all entries.
-      for (var key : new HashSet<>(List.of(benchmark.keys))) {
-        try (var editor = benchmark.store.edit(key).orElseThrow()) {
-          editor.writer().write(dataState.data.duplicate());
-          editor.commit(TestUtils.EMPTY_BUFFER);
+    @TearDown
+    public void tearDown() throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Benchmark
+    public void read_singleThreaded(ThreadLocalInt entryId, ReadDataState ignored, ReadDstState dstState, Blackhole blackhole) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Benchmark
+    public void write_singleThreaded(ThreadLocalInt entryId, WriteMetadataState metadataState, WriteSrcsState srcsState) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Benchmark
+    @Group("readWrite")
+    @GroupThreads(6)
+    public void readWrite_reader(ThreadLocalInt entryId, ReadDataState ignored, ReadDstState dstState, Blackhole blackhole) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Benchmark
+    @Group("readWrite")
+    // Can only have one writer for the same entry.
+    @GroupThreads(1)
+    public void readWrite_writer(ThreadLocalInt entryId, WriteMetadataState metadataState, WriteSrcsState srcsState) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private void read(String key, ReadDstState dstState, Blackhole blackhole) throws IOException {
+        var dst = dstState.dst.duplicate();
+        try (var viewer = store.view(key).orElseThrow()) {
+            var reader = viewer.newReader();
+            int totalRead = 0;
+            int read;
+            while ((read = reader.read(dst.clear())) >= 0) {
+                blackhole.consume(dst.flip());
+                totalRead += read;
+            }
+            if (totalRead != dataSize) {
+                throw new AssertionError("Expected " + dataSize + " bytes to be read, instead read " + totalRead + " bytes");
+            }
         }
-      }
     }
-  }
 
-  @State(Scope.Thread)
-  public static class ReadDstState {
-    ByteBuffer dst;
-
-    @Setup
-    public void setUp() {
-      dst = ByteBuffer.allocate(BUFFER_SIZE);
+    private void write(String key, WriteMetadataState metadataState, WriteSrcsState srcsState) throws IOException {
+        try (var editor = store.edit(key).orElseThrow()) {
+            var writer = editor.writer();
+            int totalWritten = 0;
+            for (var src : srcsState.srcs) {
+                // EntryWriter writes all given bytes.
+                totalWritten += writer.write(src.duplicate());
+            }
+            editor.commit(metadataState.metadata.duplicate());
+            if (totalWritten != dataSize) {
+                throw new AssertionError("Expected " + dataSize + " bytes to be written, instead wrote " + totalWritten + " bytes");
+            }
+        }
     }
-  }
 
-  @State(Scope.Benchmark)
-  public static class WriteMetadataState {
-    private static final int METADATA_SIZE = 1024;
+    @State(Scope.Thread)
+    public static class ThreadLocalInt {
 
-    ByteBuffer metadata;
+        private int value;
 
-    @Setup
-    public void setUp() {
-      metadata = ByteBuffer.allocate(METADATA_SIZE);
-      TestUtils.newRandom().ints(METADATA_SIZE, 0x21, 0x7F).forEach(i -> metadata.put((byte) i));
+        int getAndIncrement() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 
-  @State(Scope.Thread)
-  public static class WriteSrcsState {
-    List<ByteBuffer> srcs;
+    @State(Scope.Benchmark)
+    public static class DataState {
 
-    @Setup
-    public void setUp(DataState dataState) {
-      srcs = new ArrayList<>();
-      var data = dataState.data.duplicate();
-      while (data.hasRemaining()) {
-        var src = ByteBuffer.allocate(BUFFER_SIZE);
-        Utils.copyRemaining(data, src);
-        srcs.add(src.flip());
-      }
+        ByteBuffer data;
+
+        @Setup
+        public void setUp(StoreReadWriteBenchmark benchmark) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 
-  public static void main(String[] args) throws Exception {
-    var builder =
-        new OptionsBuilder()
-            .include(StoreReadWriteBenchmark.class.getName())
-            .shouldFailOnError(true);
-    new Runner(builder.build()).run();
-  }
+    @State(Scope.Benchmark)
+    public static class ReadDataState {
+
+        @Setup
+        public void setUp(StoreReadWriteBenchmark benchmark, DataState dataState) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    @State(Scope.Thread)
+    public static class ReadDstState {
+
+        ByteBuffer dst;
+
+        @Setup
+        public void setUp() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    @State(Scope.Benchmark)
+    public static class WriteMetadataState {
+
+        private static final int METADATA_SIZE = 1024;
+
+        ByteBuffer metadata;
+
+        @Setup
+        public void setUp() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    @State(Scope.Thread)
+    public static class WriteSrcsState {
+
+        List<ByteBuffer> srcs;
+
+        @Setup
+        public void setUp(DataState dataState) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

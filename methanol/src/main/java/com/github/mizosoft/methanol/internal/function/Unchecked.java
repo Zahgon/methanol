@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.function;
 
 import com.github.mizosoft.methanol.function.ThrowingConsumer;
@@ -29,40 +28,39 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-/** Static functions that make it easier to mix checked exceptions with lambdas. */
+/**
+ * Static functions that make it easier to mix checked exceptions with lambdas.
+ */
 public class Unchecked {
-  private Unchecked() {}
 
-  public static <T, R> Function<T, R> func(ThrowingFunction<T, R> func) {
-    return func.toUnchecked();
-  }
-
-  public static <T> Consumer<T> consumer(ThrowingConsumer<T> consumer) {
-    return consumer.toUnchecked();
-  }
-
-  public static <T> Supplier<T> supplier(ThrowingSupplier<T> supplier) {
-    return supplier.toUnchecked();
-  }
-
-  public static Runnable runnable(ThrowingRunnable runnable) {
-    return runnable.toUnchecked();
-  }
-
-  public static <T> CompletableFuture<T> supplyAsync(
-      ThrowingSupplier<T> supplier, Executor executor) {
-    return CompletableFuture.supplyAsync(supplier.toUnchecked(), executor);
-  }
-
-  public static CompletableFuture<Void> runAsync(ThrowingRunnable runnable, Executor executor) {
-    return CompletableFuture.runAsync(runnable.toUnchecked(), executor);
-  }
-
-  public static void propagateIfUnchecked(Throwable t) {
-    if (t instanceof RuntimeException) {
-      throw (RuntimeException) t;
-    } else if (t instanceof Error) {
-      throw (Error) t;
+    private Unchecked() {
     }
-  }
+
+    public static <T, R> Function<T, R> func(ThrowingFunction<T, R> func) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static <T> Consumer<T> consumer(ThrowingConsumer<T> consumer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static <T> Supplier<T> supplier(ThrowingSupplier<T> supplier) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static Runnable runnable(ThrowingRunnable runnable) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static <T> CompletableFuture<T> supplyAsync(ThrowingSupplier<T> supplier, Executor executor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static CompletableFuture<Void> runAsync(ThrowingRunnable runnable, Executor executor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static void propagateIfUnchecked(Throwable t) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

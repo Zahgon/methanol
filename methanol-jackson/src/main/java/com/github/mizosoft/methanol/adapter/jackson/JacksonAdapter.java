@@ -19,11 +19,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.adapter.jackson;
 
 import static java.util.Objects.requireNonNull;
-
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectReader;
 import com.fasterxml.jackson.databind.ObjectWriter;
@@ -43,169 +41,122 @@ import java.nio.charset.StandardCharsets;
 import java.util.function.Supplier;
 
 abstract class JacksonAdapter extends AbstractBodyAdapter {
-  final ObjectMapper mapper;
 
-  JacksonAdapter(ObjectMapper mapper, MediaType... mediaTypes) {
-    super(mediaTypes);
-    this.mapper = requireNonNull(mapper);
-  }
+    final ObjectMapper mapper;
 
-  private abstract static class AbstractEncoder extends JacksonAdapter implements BaseEncoder {
-    final ObjectWriterFactory writerFactory;
-
-    AbstractEncoder(
-        ObjectMapper mapper, ObjectWriterFactory writerFactory, MediaType... mediaTypes) {
-      super(mapper, mediaTypes);
-      this.writerFactory = requireNonNull(writerFactory);
+    JacksonAdapter(ObjectMapper mapper, MediaType... mediaTypes) {
+        super(mediaTypes);
+        this.mapper = requireNonNull(mapper);
     }
 
-    @SuppressWarnings("deprecation")
-    @Override
-    public boolean supportsType(TypeRef<?> typeRef) {
-      return mapper.canSerialize(typeRef.rawType());
+    private abstract static class AbstractEncoder extends JacksonAdapter implements BaseEncoder {
+
+        final ObjectWriterFactory writerFactory;
+
+        AbstractEncoder(ObjectMapper mapper, ObjectWriterFactory writerFactory, MediaType... mediaTypes) {
+            super(mapper, mediaTypes);
+            this.writerFactory = requireNonNull(writerFactory);
+        }
+
+        @SuppressWarnings("deprecation")
+        @Override
+        public boolean supportsType(TypeRef<?> typeRef) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public <T> BodyPublisher toBody(T value, TypeRef<T> typeRef, Hints hints) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        abstract byte[] getBytes(ObjectWriter objectWriter, Object value, Charset charset) throws IOException;
     }
 
-    @Override
-    public <T> BodyPublisher toBody(T value, TypeRef<T> typeRef, Hints hints) {
-      requireSupport(typeRef, hints);
-      byte[] bytes;
-      var objectWriter = writerFactory.createWriter(mapper, typeRef);
-      try {
-        bytes = getBytes(objectWriter, value, hints.mediaTypeOrAny().charsetOrUtf8());
-      } catch (IOException e) {
-        throw new UncheckedIOException(e);
-      }
-      return attachMediaType(BodyPublishers.ofByteArray(bytes), hints.mediaTypeOrAny());
+    static final class TextFormatEncoder extends AbstractEncoder {
+
+        TextFormatEncoder(ObjectMapper mapper, ObjectWriterFactory writerFactory, MediaType... mediaTypes) {
+            super(mapper, writerFactory, mediaTypes);
+        }
+
+        @Override
+        byte[] getBytes(ObjectWriter objectWriter, Object value, Charset charset) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    abstract byte[] getBytes(ObjectWriter objectWriter, Object value, Charset charset)
-        throws IOException;
-  }
+    static final class BinaryFormatEncoder extends AbstractEncoder {
 
-  static final class TextFormatEncoder extends AbstractEncoder {
-    TextFormatEncoder(
-        ObjectMapper mapper, ObjectWriterFactory writerFactory, MediaType... mediaTypes) {
-      super(mapper, writerFactory, mediaTypes);
+        BinaryFormatEncoder(ObjectMapper mapper, ObjectWriterFactory writerFactory, MediaType... mediaTypes) {
+            super(mapper, writerFactory, mediaTypes);
+        }
+
+        @Override
+        byte[] getBytes(ObjectWriter objectWriter, Object value, Charset ignored) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    @Override
-    byte[] getBytes(ObjectWriter objectWriter, Object value, Charset charset) throws IOException {
-      if (charset.equals(StandardCharsets.UTF_8)) {
-        return objectWriter.writeValueAsBytes(value); // Optimized for UTF-8.
-      } else {
-        return objectWriter.writeValueAsString(value).getBytes(charset);
-      }
-    }
-  }
+    private abstract static class AbstractDecoder extends JacksonAdapter implements BaseDecoder {
 
-  static final class BinaryFormatEncoder extends AbstractEncoder {
-    BinaryFormatEncoder(
-        ObjectMapper mapper, ObjectWriterFactory writerFactory, MediaType... mediaTypes) {
-      super(mapper, writerFactory, mediaTypes);
-    }
+        final ObjectReaderFactory readerFactory;
 
-    @Override
-    byte[] getBytes(ObjectWriter objectWriter, Object value, Charset ignored) throws IOException {
-      return objectWriter.writeValueAsBytes(value);
-    }
-  }
+        AbstractDecoder(ObjectMapper mapper, ObjectReaderFactory readerFactory, MediaType... mediaTypes) {
+            super(mapper, mediaTypes);
+            this.readerFactory = requireNonNull(readerFactory);
+        }
 
-  private abstract static class AbstractDecoder extends JacksonAdapter implements BaseDecoder {
-    final ObjectReaderFactory readerFactory;
+        @SuppressWarnings("deprecation")
+        @Override
+        public boolean supportsType(TypeRef<?> typeRef) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    AbstractDecoder(
-        ObjectMapper mapper, ObjectReaderFactory readerFactory, MediaType... mediaTypes) {
-      super(mapper, mediaTypes);
-      this.readerFactory = requireNonNull(readerFactory);
-    }
+        @Override
+        public <T> BodySubscriber<T> toObject(TypeRef<T> typeRef, Hints hints) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    @SuppressWarnings("deprecation")
-    @Override
-    public boolean supportsType(TypeRef<?> typeRef) {
-      return mapper.canDeserialize(mapper.constructType(typeRef.type()));
+        @Override
+        public <T> BodySubscriber<Supplier<T>> toDeferredObject(TypeRef<T> typeRef, Hints hints) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        abstract <T> T readValueUnchecked(ObjectReader reader, byte[] bytes, TypeRef<T> typeRef, Charset charset);
+
+        abstract <T> T readValueUnchecked(ObjectReader reader, InputStream inputStream, TypeRef<T> typeRef, Charset charset);
     }
 
-    @Override
-    public <T> BodySubscriber<T> toObject(TypeRef<T> typeRef, Hints hints) {
-      requireSupport(typeRef, hints);
-      var objectReader = readerFactory.createReader(mapper, typeRef);
-      return BodySubscribers.mapping(
-          BodySubscribers.ofByteArray(),
-          bytes ->
-              readValueUnchecked(
-                  objectReader, bytes, typeRef, hints.mediaTypeOrAny().charsetOrUtf8()));
+    static final class TextFormatDecoder extends AbstractDecoder {
+
+        TextFormatDecoder(ObjectMapper mapper, ObjectReaderFactory readerFactory, MediaType... mediaTypes) {
+            super(mapper, readerFactory, mediaTypes);
+        }
+
+        @Override
+        <T> T readValueUnchecked(ObjectReader objectReader, byte[] bytes, TypeRef<T> typeRef, Charset charset) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        <T> T readValueUnchecked(ObjectReader objectReader, InputStream inputStream, TypeRef<T> typeRef, Charset charset) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    @Override
-    public <T> BodySubscriber<Supplier<T>> toDeferredObject(TypeRef<T> typeRef, Hints hints) {
-      requireSupport(typeRef, hints);
-      var objectReader = readerFactory.createReader(mapper, typeRef);
-      return BodySubscribers.mapping(
-          BodySubscribers.ofInputStream(),
-          inputStream ->
-              () ->
-                  readValueUnchecked(
-                      objectReader, inputStream, typeRef, hints.mediaTypeOrAny().charsetOrUtf8()));
+    static final class BinaryFormatDecoder extends AbstractDecoder {
+
+        BinaryFormatDecoder(ObjectMapper mapper, ObjectReaderFactory readerFactory, MediaType... mediaTypes) {
+            super(mapper, readerFactory, mediaTypes);
+        }
+
+        @Override
+        <T> T readValueUnchecked(ObjectReader objectReader, byte[] bytes, TypeRef<T> typeRef, Charset charset) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        <T> T readValueUnchecked(ObjectReader objectReader, InputStream inputStream, TypeRef<T> typeRef, Charset charset) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-
-    abstract <T> T readValueUnchecked(
-        ObjectReader reader, byte[] bytes, TypeRef<T> typeRef, Charset charset);
-
-    abstract <T> T readValueUnchecked(
-        ObjectReader reader, InputStream inputStream, TypeRef<T> typeRef, Charset charset);
-  }
-
-  static final class TextFormatDecoder extends AbstractDecoder {
-    TextFormatDecoder(
-        ObjectMapper mapper, ObjectReaderFactory readerFactory, MediaType... mediaTypes) {
-      super(mapper, readerFactory, mediaTypes);
-    }
-
-    @Override
-    <T> T readValueUnchecked(
-        ObjectReader objectReader, byte[] bytes, TypeRef<T> typeRef, Charset charset) {
-      try {
-        return typeRef.uncheckedCast(objectReader.readValue(new String(bytes, charset)));
-      } catch (IOException e) {
-        throw new UncheckedIOException(e);
-      }
-    }
-
-    @Override
-    <T> T readValueUnchecked(
-        ObjectReader objectReader, InputStream inputStream, TypeRef<T> typeRef, Charset charset) {
-      try (var reader = new InputStreamReader(inputStream, charset)) {
-        return typeRef.uncheckedCast(objectReader.readValue(reader));
-      } catch (IOException e) {
-        throw new UncheckedIOException(e);
-      }
-    }
-  }
-
-  static final class BinaryFormatDecoder extends AbstractDecoder {
-    BinaryFormatDecoder(
-        ObjectMapper mapper, ObjectReaderFactory readerFactory, MediaType... mediaTypes) {
-      super(mapper, readerFactory, mediaTypes);
-    }
-
-    @Override
-    <T> T readValueUnchecked(
-        ObjectReader objectReader, byte[] bytes, TypeRef<T> typeRef, Charset charset) {
-      try {
-        return typeRef.uncheckedCast(objectReader.readValue(bytes));
-      } catch (IOException e) {
-        throw new UncheckedIOException(e);
-      }
-    }
-
-    @Override
-    <T> T readValueUnchecked(
-        ObjectReader objectReader, InputStream inputStream, TypeRef<T> typeRef, Charset charset) {
-      try {
-        return typeRef.uncheckedCast(objectReader.readValue(inputStream));
-      } catch (IOException e) {
-        throw new UncheckedIOException(e);
-      }
-    }
-  }
 }

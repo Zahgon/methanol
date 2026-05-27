@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.benchmarks;
 
 import java.nio.ByteBuffer;
@@ -53,88 +52,73 @@ import org.openjdk.jmh.runner.options.OptionsBuilder;
 @BenchmarkMode(Mode.Throughput)
 @State(Scope.Benchmark)
 public class DiskStoreReadWriteBenchmark extends DiskStoreState {
-  private static final int KEY_COUNT = 8;
-  private static final int KEY_DISTRIBUTION_SIZE = 8 * KEY_COUNT;
-  private static final int KEY_DISTRIBUTION_SIZE_MASK =
-      KEY_DISTRIBUTION_SIZE - 1; // Assumes a power of two.
 
-  private List<String> keyDistribution;
+    private static final int KEY_COUNT = 8;
 
-  @Setup
-  public void setUp(WriteSrc src) throws Exception {
-    super.setupStore(Long.MAX_VALUE);
+    private static final int KEY_DISTRIBUTION_SIZE = 8 * KEY_COUNT;
 
-    var keys =
-        IntStream.range(0, KEY_COUNT)
-            .mapToObj(Integer::toString)
-            .collect(Collectors.toUnmodifiableList());
+    private static final int KEY_DISTRIBUTION_SIZE_MASK = // Assumes a power of two.
+    KEY_DISTRIBUTION_SIZE - 1;
 
-    for (var key : keys) {
-      write(key, src);
+    private List<String> keyDistribution;
+
+    @Setup
+    public void setUp(WriteSrc src) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // TODO use a more realistic distribution (zipf).
-    var keyDistribution = new ArrayList<String>(KEY_DISTRIBUTION_SIZE);
-    for (int i = 0; i < KEY_DISTRIBUTION_SIZE; i++) {
-      keyDistribution.add(keys.get(ThreadLocalRandom.current().nextInt(0, keys.size())));
+    private ByteBuffer read(ThreadLocalInt index, ReadDst dst) throws Exception {
+        var key = keyDistribution.get(index.getAndIncrement() & KEY_DISTRIBUTION_SIZE_MASK);
+        return super.read(key, dst);
     }
-    this.keyDistribution = List.copyOf(keyDistribution);
-  }
 
-  private ByteBuffer read(ThreadLocalInt index, ReadDst dst) throws Exception {
-    var key = keyDistribution.get(index.getAndIncrement() & KEY_DISTRIBUTION_SIZE_MASK);
-    return super.read(key, dst);
-  }
-
-  private void write(ThreadLocalInt index, WriteSrc src) throws Exception {
-    var key = keyDistribution.get(index.getAndIncrement() & KEY_DISTRIBUTION_SIZE_MASK);
-    super.write(key, src);
-  }
-
-  @Benchmark
-  public ByteBuffer read_singleThreaded(ThreadLocalInt index, ReadDst dst) throws Exception {
-    return read(index, dst);
-  }
-
-  @Benchmark
-  public void write_singleThreaded(ThreadLocalInt index, WriteSrc src) throws Exception {
-    write(index, src);
-  }
-
-  @Benchmark
-  @Threads(8)
-  public ByteBuffer read_multiThreaded(ThreadLocalInt index, ReadDst dst) throws Exception {
-    return read(index, dst);
-  }
-
-  @Benchmark
-  @Group("readWrite")
-  @GroupThreads(6)
-  public ByteBuffer readWrite_reader(ThreadLocalInt index, ReadDst dst) throws Exception {
-    return read(index, dst);
-  }
-
-  @Benchmark
-  @Group("readWrite")
-  @GroupThreads(1) // Can only have one writer for the same entry.
-  public void readWrite_writer(ThreadLocalInt index, WriteSrc src) throws Exception {
-    write(index, src);
-  }
-
-  @State(Scope.Thread)
-  public static class ThreadLocalInt {
-    private int index;
-
-    int getAndIncrement() {
-      return index++;
+    private void write(ThreadLocalInt index, WriteSrc src) throws Exception {
+        var key = keyDistribution.get(index.getAndIncrement() & KEY_DISTRIBUTION_SIZE_MASK);
+        super.write(key, src);
     }
-  }
 
-  public static void main(String[] args) throws RunnerException {
-    var builder =
-        new OptionsBuilder()
-            .include(DiskStoreReadWriteBenchmark.class.getSimpleName())
-            .shouldFailOnError(true);
-    new Runner(builder.build()).run();
-  }
+    @Benchmark
+    public ByteBuffer read_singleThreaded(ThreadLocalInt index, ReadDst dst) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Benchmark
+    public void write_singleThreaded(ThreadLocalInt index, WriteSrc src) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Benchmark
+    @Threads(8)
+    public ByteBuffer read_multiThreaded(ThreadLocalInt index, ReadDst dst) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Benchmark
+    @Group("readWrite")
+    @GroupThreads(6)
+    public ByteBuffer readWrite_reader(ThreadLocalInt index, ReadDst dst) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Benchmark
+    @Group("readWrite")
+    // Can only have one writer for the same entry.
+    @GroupThreads(1)
+    public void readWrite_writer(ThreadLocalInt index, WriteSrc src) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @State(Scope.Thread)
+    public static class ThreadLocalInt {
+
+        private int index;
+
+        int getAndIncrement() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    public static void main(String[] args) throws RunnerException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -19,11 +19,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.benchmarks;
 
 import static com.github.mizosoft.methanol.testing.TestUtils.load;
-
 import com.github.mizosoft.methanol.BodyDecoder;
 import com.github.mizosoft.methanol.MoreBodyHandlers;
 import java.io.IOException;
@@ -60,58 +58,31 @@ import org.openjdk.jmh.annotations.Warmup;
 @OutputTimeUnit(TimeUnit.SECONDS)
 @BenchmarkMode(Mode.Throughput)
 public class BrotliDecoderBenchmark extends ClientServerLifecycle {
-  @Benchmark
-  public byte[] readBytesBrotliInputStream() throws Exception {
-    return client
-        .sendAsync(
-            defaultGet,
-            info ->
-                BodySubscribers.mapping(
-                    BodySubscribers.ofInputStream(), BrotliDecoderBenchmark::wrapBrotli))
-        .thenApplyAsync(res -> res.body().get(), client.executor().orElse(null))
-        .join()
-        .readAllBytes();
-  }
 
-  @Benchmark
-  public byte[] readBytesBrotliDecoder() throws Exception {
-    return client
-        .sendAsync(defaultGet, MoreBodyHandlers.decoding(BodyHandlers.ofInputStream()))
-        .thenApply(HttpResponse::body)
-        .join()
-        .readAllBytes();
-  }
-
-  @Override
-  public void configureServer(MockWebServer server) {
-    if (!BodyDecoder.Factory.installedBindings().containsKey("br")) {
-      throw new IllegalStateException("can't find brotli bro");
+    @Benchmark
+    public byte[] readBytesBrotliInputStream() throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    byte[] data = load(BrotliDecoderBenchmark.class, "/payload/alice29.br");
-    var body = new Buffer().write(data);
-    server.setDispatcher(
-        new Dispatcher() {
-          @NotNull
-          @Override
-          public MockResponse dispatch(@NotNull RecordedRequest recordedRequest) {
-            return new MockResponse.Builder()
-                .addHeader("Content-Encoding", "br")
-                .body(body.clone())
-                .build();
-          }
-        });
-  }
+    @Benchmark
+    public byte[] readBytesBrotliDecoder() throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // use supplier due to deadlock in pre JDK13 when mapper blocks on input (BrotliInputStream::new
-  // does)
-  private static Supplier<InputStream> wrapBrotli(InputStream in) {
-    return () -> {
-      try {
-        return new BrotliInputStream(in);
-      } catch (IOException ioe) {
-        throw new UncheckedIOException(ioe);
-      }
-    };
-  }
+    @Override
+    public void configureServer(MockWebServer server) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // use supplier due to deadlock in pre JDK13 when mapper blocks on input (BrotliInputStream::new
+    // does)
+    private static Supplier<InputStream> wrapBrotli(InputStream in) {
+        return () -> {
+            try {
+                return new BrotliInputStream(in);
+            } catch (IOException ioe) {
+                throw new UncheckedIOException(ioe);
+            }
+        };
+    }
 }

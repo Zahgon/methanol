@@ -19,11 +19,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.concurrent;
 
 import static java.util.Objects.requireNonNull;
-
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
@@ -35,7 +33,8 @@ import java.util.function.Function;
  * dependency tree starting from this future is canceled.
  */
 public final class CancellationPropagatingFuture<T> extends CompletableFuture<T> {
-  /*
+
+    /*
    * What we're trying to achieve is to propagate cancellation 'upwards' the dependency graph to all
    * nodes that have a perceivable in-degree of zero. This graph starts as a tree with a given
    * upstream CompletableFuture as its root. The tree becomes a graph when nodes with a perceivable
@@ -48,105 +47,86 @@ public final class CancellationPropagatingFuture<T> extends CompletableFuture<T>
    * the root, but we usually introduce this future inside a thenCompose(...), which messes with the
    * built-in cancellation mechanism.
    */
-  private static final boolean PROPAGATE_CANCELLATION =
-      Boolean.parseBoolean(
-          System.getProperty("com.github.mizosoft.methanol.future.propagateCancellation", "true"));
+    private static final boolean PROPAGATE_CANCELLATION = Boolean.parseBoolean(System.getProperty("com.github.mizosoft.methanol.future.propagateCancellation", "true"));
 
-  private final CompletableFuture<Boolean> cancellation;
+    private final CompletableFuture<Boolean> cancellation;
 
-  private CancellationPropagatingFuture() {
-    cancellation = new CompletableFuture<>();
-  }
-
-  private CancellationPropagatingFuture(CompletableFuture<Boolean> cancellation) {
-    this.cancellation = requireNonNull(cancellation);
-  }
-
-  @SuppressWarnings("FutureReturnValueIgnored")
-  private void propagateCancellationTo(CompletionStage<?> stage) {
-    cancellation.thenAccept(stage.toCompletableFuture()::cancel);
-  }
-
-  @SuppressWarnings("FutureReturnValueIgnored")
-  private void propagateCancellationTo(Consumer<Boolean> cancellable) {
-    cancellation.thenAccept(cancellable);
-  }
-
-  @Override
-  public <U> CompletableFuture<U> newIncompleteFuture() {
-    return new CancellationPropagatingFuture<>(cancellation);
-  }
-
-  @SuppressWarnings("NullableProblems")
-  @Override
-  public <U> CompletableFuture<U> thenCompose(
-      Function<? super T, ? extends CompletionStage<U>> fn) {
-    return super.thenCompose(attachTo(fn));
-  }
-
-  @SuppressWarnings("NullableProblems")
-  @Override
-  public <U> CompletableFuture<U> thenComposeAsync(
-      Function<? super T, ? extends CompletionStage<U>> fn) {
-    return super.thenComposeAsync(attachTo(fn));
-  }
-
-  @SuppressWarnings("NullableProblems")
-  @Override
-  public <U> CompletableFuture<U> thenComposeAsync(
-      Function<? super T, ? extends CompletionStage<U>> fn, Executor executor) {
-    return super.thenComposeAsync(attachTo(fn), executor);
-  }
-
-  private <U> Function<T, CompletionStage<U>> attachTo(
-      Function<? super T, ? extends CompletionStage<U>> fn) {
-    return result -> {
-      var stage = fn.apply(result);
-      propagateCancellationTo(stage);
-      return stage;
-    };
-  }
-
-  @Override
-  public boolean cancel(boolean mayInterruptIfRunning) {
-    if (!super.cancel(mayInterruptIfRunning)) {
-      return false;
+    private CancellationPropagatingFuture() {
+        cancellation = new CompletableFuture<>();
     }
-    cancellation.complete(mayInterruptIfRunning);
-    return true;
-  }
 
-  public static <T> CancellationPropagatingFuture<T> create() {
-    // Make sure the created future is cancelled if any child of it is cancelled. The weird case
-    // where the future propagates cancellation to itself is OK since cancellation is idempotent.
-    var future = new CancellationPropagatingFuture<T>();
-    future.propagateCancellationTo(future::cancel);
-    return future;
-  }
+    private CancellationPropagatingFuture(CompletableFuture<Boolean> cancellation) {
+        this.cancellation = requireNonNull(cancellation);
+    }
 
-  public static <T> CompletionStage<T> of(CompletionStage<T> upstream) {
-    return !PROPAGATE_CANCELLATION || upstream instanceof CancellationPropagatingFuture
-        ? upstream
-        : downstreamOf(upstream);
-  }
+    @SuppressWarnings("FutureReturnValueIgnored")
+    private void propagateCancellationTo(CompletionStage<?> stage) {
+        cancellation.thenAccept(stage.toCompletableFuture()::cancel);
+    }
 
-  public static <T> CompletableFuture<T> of(CompletableFuture<T> upstream) {
-    return !PROPAGATE_CANCELLATION || upstream instanceof CancellationPropagatingFuture
-        ? upstream
-        : downstreamOf(upstream);
-  }
+    @SuppressWarnings("FutureReturnValueIgnored")
+    private void propagateCancellationTo(Consumer<Boolean> cancellable) {
+        cancellation.thenAccept(cancellable);
+    }
 
-  private static <T> CancellationPropagatingFuture<T> downstreamOf(CompletionStage<T> upstream) {
-    var downstream = new CancellationPropagatingFuture<T>();
-    downstream.propagateCancellationTo(upstream);
-    upstream.whenComplete(
-        (result, exception) -> {
-          if (exception != null) {
-            downstream.completeExceptionally(exception);
-          } else {
-            downstream.complete(result);
-          }
+    @Override
+    public <U> CompletableFuture<U> newIncompleteFuture() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("NullableProblems")
+    @Override
+    public <U> CompletableFuture<U> thenCompose(Function<? super T, ? extends CompletionStage<U>> fn) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("NullableProblems")
+    @Override
+    public <U> CompletableFuture<U> thenComposeAsync(Function<? super T, ? extends CompletionStage<U>> fn) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("NullableProblems")
+    @Override
+    public <U> CompletableFuture<U> thenComposeAsync(Function<? super T, ? extends CompletionStage<U>> fn, Executor executor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private <U> Function<T, CompletionStage<U>> attachTo(Function<? super T, ? extends CompletionStage<U>> fn) {
+        return result -> {
+            var stage = fn.apply(result);
+            propagateCancellationTo(stage);
+            return stage;
+        };
+    }
+
+    @Override
+    public boolean cancel(boolean mayInterruptIfRunning) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static <T> CancellationPropagatingFuture<T> create() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static <T> CompletionStage<T> of(CompletionStage<T> upstream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static <T> CompletableFuture<T> of(CompletableFuture<T> upstream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private static <T> CancellationPropagatingFuture<T> downstreamOf(CompletionStage<T> upstream) {
+        var downstream = new CancellationPropagatingFuture<T>();
+        downstream.propagateCancellationTo(upstream);
+        upstream.whenComplete((result, exception) -> {
+            if (exception != null) {
+                downstream.completeExceptionally(exception);
+            } else {
+                downstream.complete(result);
+            }
         });
-    return downstream;
-  }
+        return downstream;
+    }
 }

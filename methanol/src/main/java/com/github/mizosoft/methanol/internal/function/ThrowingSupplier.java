@@ -19,25 +19,20 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.function;
 
 import java.util.concurrent.CompletionException;
 import java.util.function.Supplier;
 
-/** A {@code Supplier} that may throw a checked exception. */
+/**
+ * A {@code Supplier} that may throw a checked exception.
+ */
 @FunctionalInterface
 public interface ThrowingSupplier<T> {
-  T get() throws Exception;
 
-  default Supplier<T> toUnchecked() {
-    return () -> {
-      try {
-        return get();
-      } catch (Exception e) {
-        Unchecked.propagateIfUnchecked(e);
-        throw new CompletionException(e);
-      }
-    };
-  }
+    T get() throws Exception;
+
+    default Supplier<T> toUnchecked() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

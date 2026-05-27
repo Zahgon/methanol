@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.benchmarks;
 
 import java.util.concurrent.TimeUnit;
@@ -46,47 +45,36 @@ import org.openjdk.jmh.runner.options.OptionsBuilder;
 @BenchmarkMode(Mode.Throughput)
 @State(Scope.Benchmark)
 public class DiskStoreEvictionBenchmark extends DiskStoreState {
-  @Param({"1", "100", "10000", "1000000"})
-  int entryCount;
 
-  @Setup
-  public void setUp(KeyGenerator keyGenerator, WriteSrc src) throws Exception {
-    super.setupStore((long) entryCount * ENTRY_SIZE);
+    @Param({ "1", "100", "10000", "1000000" })
+    int entryCount;
 
-    for (int i = 0; i < entryCount; i++) {
-      write(keyGenerator.next(), src);
+    @Setup
+    public void setUp(KeyGenerator keyGenerator, WriteSrc src) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (store.size() != store.maxSize()) {
-      throw new AssertionError(store.size() + " != " + store.maxSize());
+
+    @Benchmark
+    @Threads(1)
+    public void triggerEviction(KeyGenerator keyGenerator, WriteSrc src) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Benchmark
-  @Threads(1)
-  public void triggerEviction(KeyGenerator keyGenerator, WriteSrc src) throws Exception {
-    write(keyGenerator.next(), src);
-  }
+    /**
+     * A key generator that ensures keys are of the same length for as long as possible. This ensures
+     * calculating hashes for keys of different sizes don't skew benchmark results.
+     */
+    @State(Scope.Thread)
+    public static class KeyGenerator {
 
-  /**
-   * A key generator that ensures keys are of the same length for as long as possible. This ensures
-   * calculating hashes for keys of different sizes don't skew benchmark results.
-   */
-  @State(Scope.Thread)
-  public static class KeyGenerator {
-    private long next = 1_000_000_000_000_000_000L;
+        private long next = 1_000_000_000_000_000_000L;
 
-    String next() {
-      var key = Long.toString(next);
-      next++;
-      return key;
+        String next() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 
-  public static void main(String[] args) throws RunnerException {
-    var builder =
-        new OptionsBuilder()
-            .include(DiskStoreEvictionBenchmark.class.getSimpleName())
-            .shouldFailOnError(true);
-    new Runner(builder.build()).run();
-  }
+    public static void main(String[] args) throws RunnerException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

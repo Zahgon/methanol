@@ -19,19 +19,19 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.adapter;
 
 import com.github.mizosoft.methanol.internal.concurrent.Timeout;
 
 public final class BodyDiscardTimeoutHint {
-  private final Timeout timeout;
 
-  public BodyDiscardTimeoutHint(Timeout timeout) {
-    this.timeout = timeout;
-  }
+    private final Timeout timeout;
 
-  public Timeout timeout() {
-    return timeout;
-  }
+    public BodyDiscardTimeoutHint(Timeout timeout) {
+        this.timeout = timeout;
+    }
+
+    public Timeout timeout() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

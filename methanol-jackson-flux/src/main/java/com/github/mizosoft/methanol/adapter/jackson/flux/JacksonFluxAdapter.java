@@ -19,14 +19,12 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.adapter.jackson.flux;
 
 import static java.nio.charset.StandardCharsets.US_ASCII;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.util.Objects.requireNonNull;
 import static java.util.function.Predicate.not;
-
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
@@ -56,203 +54,131 @@ import reactor.core.publisher.Mono;
 import reactor.core.publisher.MonoSink;
 
 abstract class JacksonFluxAdapter extends AbstractBodyAdapter {
-  final ObjectMapper mapper;
 
-  JacksonFluxAdapter(ObjectMapper mapper) {
-    super(MediaType.APPLICATION_JSON);
-    this.mapper = requireNonNull(mapper);
-  }
+    final ObjectMapper mapper;
 
-  private static Optional<TypeRef<?>> firstSpecifiedTypeArgument(
-      TypeRef<?> subtypeRef, @Nullable Class<?> supertype) {
-    var resolvedSubtypeRef =
-        supertype != null ? subtypeRef.resolveSupertype(supertype) : subtypeRef;
-    return resolvedSubtypeRef.typeArgumentAt(0).filter(not(TypeRef::isTypeVariable));
-  }
-
-  static final class Encoder extends JacksonFluxAdapter implements BaseEncoder {
-    Encoder(ObjectMapper mapper) {
-      super(mapper);
+    JacksonFluxAdapter(ObjectMapper mapper) {
+        super(MediaType.APPLICATION_JSON);
+        this.mapper = requireNonNull(mapper);
     }
 
-    @Override
-    public boolean supportsType(TypeRef<?> typeRef) {
-      return supportsPublisherSupertype(typeRef, org.reactivestreams.Publisher.class)
-          || supportsPublisherSupertype(typeRef, Flow.Publisher.class);
+    private static Optional<TypeRef<?>> firstSpecifiedTypeArgument(TypeRef<?> subtypeRef, @Nullable Class<?> supertype) {
+        var resolvedSubtypeRef = supertype != null ? subtypeRef.resolveSupertype(supertype) : subtypeRef;
+        return resolvedSubtypeRef.typeArgumentAt(0).filter(not(TypeRef::isTypeVariable));
     }
 
-    @SuppressWarnings("deprecation")
-    private boolean supportsPublisherSupertype(TypeRef<?> typeRef, Class<?> publisherSupertype) {
-      return publisherSupertype.isAssignableFrom(typeRef.rawType())
-          && firstSpecifiedTypeArgument(typeRef, publisherSupertype)
-              .map(elementTypeRef -> mapper.canSerialize(elementTypeRef.rawType()))
-              .orElse(true); // Optimistically assume we can handle the element if unspecified.
-    }
+    static final class Encoder extends JacksonFluxAdapter implements BaseEncoder {
 
-    @Override
-    public <T> BodyPublisher toBody(T value, TypeRef<T> typeRef, Hints hints) {
-      requireSupport(typeRef, hints);
-      return attachMediaType(
-          BodyPublishers.fromPublisher(
-              FlowAdapters.toFlowPublisher(
-                  encodePublisher(value, typeRef, hints.mediaTypeOrAny().charsetOrUtf8()))),
-          hints.mediaTypeOrAny());
-    }
-
-    private org.reactivestreams.Publisher<ByteBuffer> encodePublisher(
-        Object value, TypeRef<?> typeRef, Charset charset) {
-      if (value instanceof Mono<?>) {
-        return ((Mono<?>) value)
-            .map(
-                monoValue ->
-                    encodeValue(
-                        monoValue,
-                        mapper.writerFor(
-                            mapper.constructType(
-                                firstSpecifiedTypeArgument(typeRef, Mono.class)
-                                    .orElseGet(() -> TypeRef.ofRuntimeType(monoValue))
-                                    .type())),
-                        charset));
-      } else {
-        Class<?> publisherSupertype;
-        Flux<?> valueAsFlux;
-        if (value instanceof org.reactivestreams.Publisher<?>) {
-          publisherSupertype = org.reactivestreams.Publisher.class;
-          valueAsFlux = Flux.from((org.reactivestreams.Publisher<?>) value);
-        } else {
-          publisherSupertype = Flow.Publisher.class;
-          valueAsFlux = JdkFlowAdapter.flowPublisherToFlux((Flow.Publisher<?>) value);
+        Encoder(ObjectMapper mapper) {
+            super(mapper);
         }
-        return encodeValues(
-            valueAsFlux,
-            firstSpecifiedTypeArgument(typeRef, publisherSupertype)
-                .map(valueTypeRef -> mapper.writerFor(mapper.constructType(valueTypeRef.type())))
-                .orElseGet(mapper::writer),
-            charset);
-      }
+
+        @Override
+        public boolean supportsType(TypeRef<?> typeRef) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @SuppressWarnings("deprecation")
+        private boolean supportsPublisherSupertype(TypeRef<?> typeRef, Class<?> publisherSupertype) {
+            return publisherSupertype.isAssignableFrom(typeRef.rawType()) && firstSpecifiedTypeArgument(typeRef, publisherSupertype).map(elementTypeRef -> mapper.canSerialize(elementTypeRef.rawType())).orElse(// Optimistically assume we can handle the element if unspecified.
+            true);
+        }
+
+        @Override
+        public <T> BodyPublisher toBody(T value, TypeRef<T> typeRef, Hints hints) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        private org.reactivestreams.Publisher<ByteBuffer> encodePublisher(Object value, TypeRef<?> typeRef, Charset charset) {
+            if (value instanceof Mono<?>) {
+                return ((Mono<?>) value).map(monoValue -> encodeValue(monoValue, mapper.writerFor(mapper.constructType(firstSpecifiedTypeArgument(typeRef, Mono.class).orElseGet(() -> TypeRef.ofRuntimeType(monoValue)).type())), charset));
+            } else {
+                Class<?> publisherSupertype;
+                Flux<?> valueAsFlux;
+                if (value instanceof org.reactivestreams.Publisher<?>) {
+                    publisherSupertype = org.reactivestreams.Publisher.class;
+                    valueAsFlux = Flux.from((org.reactivestreams.Publisher<?>) value);
+                } else {
+                    publisherSupertype = Flow.Publisher.class;
+                    valueAsFlux = JdkFlowAdapter.flowPublisherToFlux((Flow.Publisher<?>) value);
+                }
+                return encodeValues(valueAsFlux, firstSpecifiedTypeArgument(typeRef, publisherSupertype).map(valueTypeRef -> mapper.writerFor(mapper.constructType(valueTypeRef.type()))).orElseGet(mapper::writer), charset);
+            }
+        }
+
+        private ByteBuffer encodeValue(Object value, ObjectWriter objectWriter, Charset charset) {
+            try {
+                return ByteBuffer.wrap(charset.equals(UTF_8) ? objectWriter.writeValueAsBytes(value) : objectWriter.writeValueAsString(value).getBytes(charset));
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
+
+        private Flux<ByteBuffer> encodeValues(Flux<?> values, ObjectWriter objectWriter, Charset charset) {
+            var buffer = new ByteArrayOutputStream();
+            SequenceWriter sequenceWriter;
+            try {
+                sequenceWriter = objectWriter.writeValuesAsArray(new OutputStreamWriter(buffer, charset));
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+            return values.map(value -> encodeSequenceValue(value, sequenceWriter, buffer)).concatWith(Mono.create(sink -> endSequence(sink, sequenceWriter, buffer))).map(ByteBuffer::wrap);
+        }
+
+        private byte[] encodeSequenceValue(Object value, SequenceWriter sequenceWriter, ByteArrayOutputStream buffer) {
+            try {
+                sequenceWriter.write(value);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+            byte[] writtenBytes = buffer.toByteArray();
+            buffer.reset();
+            return writtenBytes;
+        }
+
+        private void endSequence(MonoSink<byte[]> sink, SequenceWriter sequenceWriter, ByteArrayOutputStream buffer) {
+            try {
+                sequenceWriter.close();
+            } catch (IOException e) {
+                sink.error(e);
+                return;
+            }
+            // We may have already flushed all data.
+            if (buffer.size() > 0) {
+                sink.success(buffer.toByteArray());
+            } else {
+                sink.success();
+            }
+        }
     }
 
-    private ByteBuffer encodeValue(Object value, ObjectWriter objectWriter, Charset charset) {
-      try {
-        return ByteBuffer.wrap(
-            charset.equals(UTF_8)
-                ? objectWriter.writeValueAsBytes(value)
-                : objectWriter.writeValueAsString(value).getBytes(charset));
-      } catch (IOException e) {
-        throw new UncheckedIOException(e);
-      }
-    }
+    static final class Decoder extends JacksonFluxAdapter implements BaseDecoder {
 
-    private Flux<ByteBuffer> encodeValues(
-        Flux<?> values, ObjectWriter objectWriter, Charset charset) {
-      var buffer = new ByteArrayOutputStream();
-      SequenceWriter sequenceWriter;
-      try {
-        sequenceWriter = objectWriter.writeValuesAsArray(new OutputStreamWriter(buffer, charset));
-      } catch (IOException e) {
-        throw new UncheckedIOException(e);
-      }
-      return values
-          .map(value -> encodeSequenceValue(value, sequenceWriter, buffer))
-          .concatWith(Mono.create(sink -> endSequence(sink, sequenceWriter, buffer)))
-          .map(ByteBuffer::wrap);
-    }
+        Decoder(ObjectMapper mapper) {
+            super(mapper);
+        }
 
-    private byte[] encodeSequenceValue(
-        Object value, SequenceWriter sequenceWriter, ByteArrayOutputStream buffer) {
-      try {
-        sequenceWriter.write(value);
-      } catch (IOException e) {
-        throw new UncheckedIOException(e);
-      }
-      byte[] writtenBytes = buffer.toByteArray();
-      buffer.reset();
-      return writtenBytes;
-    }
+        @SuppressWarnings("deprecation")
+        @Override
+        public boolean supportsType(TypeRef<?> typeRef) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    private void endSequence(
-        MonoSink<byte[]> sink, SequenceWriter sequenceWriter, ByteArrayOutputStream buffer) {
-      try {
-        sequenceWriter.close();
-      } catch (IOException e) {
-        sink.error(e);
-        return;
-      }
+        @Override
+        public <T> BodySubscriber<T> toObject(TypeRef<T> typeRef, Hints hints) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-      // We may have already flushed all data.
-      if (buffer.size() > 0) {
-        sink.success(buffer.toByteArray());
-      } else {
-        sink.success();
-      }
-    }
-  }
+        private JsonParser createAsyncParser() {
+            try {
+                return mapper.getFactory().createNonBlockingByteArrayParser();
+            } catch (IOException e) {
+                throw new UnsupportedOperationException("Couldn't create Jackson's non-blocking parser", e);
+            }
+        }
 
-  static final class Decoder extends JacksonFluxAdapter implements BaseDecoder {
-    Decoder(ObjectMapper mapper) {
-      super(mapper);
+        private static <T> BodySubscriber<T> coerceUtf8(BodySubscriber<T> subscriber, Charset charset) {
+            return charset.equals(UTF_8) || charset.equals(US_ASCII) ? subscriber : new CharsetRecodingSubscriber<>(subscriber, charset, UTF_8);
+        }
     }
-
-    @SuppressWarnings("deprecation")
-    @Override
-    public boolean supportsType(TypeRef<?> typeRef) {
-      var rawType = typeRef.rawType();
-      return (rawType == Flux.class
-              || rawType == Mono.class
-              || rawType == org.reactivestreams.Publisher.class
-              || rawType == Flow.Publisher.class)
-          && firstSpecifiedTypeArgument(typeRef, null)
-              .map(valueTypeRef -> mapper.canDeserialize(mapper.constructType(valueTypeRef.type())))
-              .orElse(false); // Otherwise we don't know what to decode to.
-    }
-
-    @Override
-    public <T> BodySubscriber<T> toObject(TypeRef<T> typeRef, Hints hints) {
-      requireSupport(typeRef, hints);
-      // Now we know we have a specified generic type.
-      var valueType = firstSpecifiedTypeArgument(typeRef, null).orElseThrow().type();
-      var objectReader = mapper.readerFor(mapper.constructType(valueType));
-      var asyncParser = createAsyncParser();
-      var rawPublisherType = typeRef.rawType();
-      BodySubscriber<?> subscriber;
-      if (rawPublisherType == Mono.class) {
-        subscriber =
-            MoreBodySubscribers.fromAsyncSubscriber(
-                BodySubscribers.mapping(
-                    BodySubscribers.ofByteArray(),
-                    bytes -> {
-                      try {
-                        return objectReader.readValue(bytes);
-                      } catch (IOException e) {
-                        throw new UncheckedIOException(e);
-                      }
-                    }),
-                baseSubscriber ->
-                    CompletableFuture.completedStage(
-                        Mono.fromCompletionStage(baseSubscriber.getBody())));
-      } else {
-        var fluxSubscriber = new JacksonFluxSubscriber<>(mapper, objectReader, asyncParser);
-        subscriber =
-            rawPublisherType == Flow.Publisher.class
-                ? BodySubscribers.mapping(fluxSubscriber, FlowAdapters::toFlowPublisher)
-                : fluxSubscriber;
-      }
-      return BodySubscribers.mapping(
-          coerceUtf8(subscriber, hints.mediaTypeOrAny().charsetOrUtf8()), typeRef::uncheckedCast);
-    }
-
-    private JsonParser createAsyncParser() {
-      try {
-        return mapper.getFactory().createNonBlockingByteArrayParser();
-      } catch (IOException e) {
-        throw new UnsupportedOperationException("Couldn't create Jackson's non-blocking parser", e);
-      }
-    }
-
-    private static <T> BodySubscriber<T> coerceUtf8(BodySubscriber<T> subscriber, Charset charset) {
-      return charset.equals(UTF_8) || charset.equals(US_ASCII)
-          ? subscriber
-          : new CharsetRecodingSubscriber<>(subscriber, charset, UTF_8);
-    }
-  }
 }

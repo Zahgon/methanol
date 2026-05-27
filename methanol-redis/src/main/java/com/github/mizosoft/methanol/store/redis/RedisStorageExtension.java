@@ -19,14 +19,12 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.store.redis;
 
 import static com.github.mizosoft.methanol.internal.Validate.castNonNull;
 import static com.github.mizosoft.methanol.internal.Validate.requireArgument;
 import static com.github.mizosoft.methanol.internal.Validate.requireState;
 import static java.util.Objects.requireNonNull;
-
 import com.github.mizosoft.methanol.StorageExtension;
 import com.github.mizosoft.methanol.internal.cache.InternalStorageExtension;
 import com.github.mizosoft.methanol.store.redis.AbstractRedisStorageExtension.RedisClusterStorageExtension;
@@ -47,118 +45,114 @@ import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
  * Cluster. Instances are created with {@link Builder}.
  */
 public interface RedisStorageExtension extends InternalStorageExtension {
-  static Builder newBuilder() {
-    return new Builder();
-  }
 
-  /** A builder of {@code RedisStorageExtension}. */
-  final class Builder {
-    private static final int DEFAULT_EDITOR_LOCK_INACTIVE_TTL_SECONDS = 5;
-    private static final int DEFAULT_STALE_ENTRY_INACTIVE_TTL_SECONDS = 3;
-
-    private @MonotonicNonNull RedisStorageExtensionFactory factory;
-    private int editorLockInactiveTtlSeconds = DEFAULT_EDITOR_LOCK_INACTIVE_TTL_SECONDS;
-    private int staleEntryInactiveTtlSeconds = DEFAULT_STALE_ENTRY_INACTIVE_TTL_SECONDS;
-
-    Builder() {}
-
-    /** Specifies the URI of the Redis Standalone instance. */
-    @CanIgnoreReturnValue
-    public Builder standalone(RedisURI redisUri) {
-      return standalone(
-          new RedisStandaloneConnectionProvider(redisUri, RedisClient.create(), true));
-    }
-
-    /** Specifies the URI of the Redis Standalone instance and the client used to connect to it. */
-    @CanIgnoreReturnValue
-    public Builder standalone(RedisURI redisUri, RedisClient client) {
-      return standalone(new RedisStandaloneConnectionProvider(redisUri, client, false));
-    }
-
-    /** Specifies the connection provider used to connect to the Redis Standalone instance */
-    @CanIgnoreReturnValue
-    public Builder standalone(
-        RedisConnectionProvider<StatefulRedisConnection<String, ByteBuffer>> connectionProvider) {
-      requireNonNull(connectionProvider);
-      this.factory =
-          (editorLockInactiveTtlSeconds, staleEntryInactiveTtlSeconds) ->
-              new RedisStandaloneStorageExtension(
-                  connectionProvider, editorLockInactiveTtlSeconds, staleEntryInactiveTtlSeconds);
-      return this;
-    }
-
-    /** Specifies one or more URIs for discovering the topology of the Redis Cluster instance. */
-    @CanIgnoreReturnValue
-    public Builder cluster(Iterable<RedisURI> redisUris) {
-      return cluster(
-          new RedisClusterConnectionProvider(RedisClusterClient.create(redisUris), true));
-    }
-
-    /** Specifies the client used to connect to the Redis Cluster instance. */
-    @CanIgnoreReturnValue
-    public Builder cluster(RedisClusterClient client) {
-      return cluster(new RedisClusterConnectionProvider(client, false));
-    }
-
-    /** Specifies the connection provider used to connect to the Redis Cluster instance. */
-    @CanIgnoreReturnValue
-    public Builder cluster(
-        RedisConnectionProvider<StatefulRedisClusterConnection<String, ByteBuffer>>
-            connectionProvider) {
-      requireNonNull(connectionProvider);
-      this.factory =
-          (editorLockInactiveTtlSeconds, staleEntryInactiveTtlSeconds) ->
-              new RedisClusterStorageExtension(
-                  connectionProvider, editorLockInactiveTtlSeconds, staleEntryInactiveTtlSeconds);
-      return this;
+    static Builder newBuilder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
-     * Specifies the number of seconds an active entry editor (writer) remains valid. If the given
-     * number of seconds passes with no signals from the editor (either because of a crash, or it
-     * was suspended for some reason), any data written by the editor is discarded and the older
-     * entry (if any) is retained.
-     *
-     * @throws IllegalArgumentException if the given number of seconds is negative
+     * A builder of {@code RedisStorageExtension}.
      */
-    @CanIgnoreReturnValue
-    public Builder editorLockInactiveTtlSeconds(int editorLockInactiveTtlSeconds) {
-      requireArgument(
-          editorLockInactiveTtlSeconds > 0,
-          "Non-positive editorLockInactiveTtlSeconds: %d",
-          editorLockInactiveTtlSeconds);
-      this.editorLockInactiveTtlSeconds = editorLockInactiveTtlSeconds;
-      return this;
-    }
+    final class Builder {
 
-    /**
-     * Specifies the number of seconds a stale entry remains valid for already active readers after
-     * being deleted or replaced with a new entry by an editor (writer). This gives said readers a
-     * chance to finish reading the older entry.
-     *
-     * @throws IllegalArgumentException if the given number of seconds is negative
-     */
-    @CanIgnoreReturnValue
-    public Builder staleEntryInactiveTtlSeconds(int staleEntryInactiveTtlSeconds) {
-      requireArgument(
-          staleEntryInactiveTtlSeconds > 0,
-          "Non-positive staleEntryInactiveTtlSeconds: %d",
-          staleEntryInactiveTtlSeconds);
-      this.staleEntryInactiveTtlSeconds = staleEntryInactiveTtlSeconds;
-      return this;
-    }
+        private static final int DEFAULT_EDITOR_LOCK_INACTIVE_TTL_SECONDS = 5;
 
-    /** Creates a new {@code RedisStorageExtension}. */
-    public RedisStorageExtension build() {
-      requireState(factory != null, "Redis setup not specified");
-      return castNonNull(factory)
-          .create(editorLockInactiveTtlSeconds, staleEntryInactiveTtlSeconds);
-    }
+        private static final int DEFAULT_STALE_ENTRY_INACTIVE_TTL_SECONDS = 3;
 
-    @FunctionalInterface
-    private interface RedisStorageExtensionFactory {
-      RedisStorageExtension create(
-          int editorLockInactiveTtlSeconds, int staleEntryInactiveTtlSeconds);
+        @MonotonicNonNull
+        private RedisStorageExtensionFactory factory;
+
+        private int editorLockInactiveTtlSeconds = DEFAULT_EDITOR_LOCK_INACTIVE_TTL_SECONDS;
+
+        private int staleEntryInactiveTtlSeconds = DEFAULT_STALE_ENTRY_INACTIVE_TTL_SECONDS;
+
+        Builder() {
+        }
+
+        /**
+         * Specifies the URI of the Redis Standalone instance.
+         */
+        @CanIgnoreReturnValue
+        public Builder standalone(RedisURI redisUri) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        /**
+         * Specifies the URI of the Redis Standalone instance and the client used to connect to it.
+         */
+        @CanIgnoreReturnValue
+        public Builder standalone(RedisURI redisUri, RedisClient client) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        /**
+         * Specifies the connection provider used to connect to the Redis Standalone instance
+         */
+        @CanIgnoreReturnValue
+        public Builder standalone(RedisConnectionProvider<StatefulRedisConnection<String, ByteBuffer>> connectionProvider) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        /**
+         * Specifies one or more URIs for discovering the topology of the Redis Cluster instance.
+         */
+        @CanIgnoreReturnValue
+        public Builder cluster(Iterable<RedisURI> redisUris) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        /**
+         * Specifies the client used to connect to the Redis Cluster instance.
+         */
+        @CanIgnoreReturnValue
+        public Builder cluster(RedisClusterClient client) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        /**
+         * Specifies the connection provider used to connect to the Redis Cluster instance.
+         */
+        @CanIgnoreReturnValue
+        public Builder cluster(RedisConnectionProvider<StatefulRedisClusterConnection<String, ByteBuffer>> connectionProvider) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        /**
+         * Specifies the number of seconds an active entry editor (writer) remains valid. If the given
+         * number of seconds passes with no signals from the editor (either because of a crash, or it
+         * was suspended for some reason), any data written by the editor is discarded and the older
+         * entry (if any) is retained.
+         *
+         * @throws IllegalArgumentException if the given number of seconds is negative
+         */
+        @CanIgnoreReturnValue
+        public Builder editorLockInactiveTtlSeconds(int editorLockInactiveTtlSeconds) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        /**
+         * Specifies the number of seconds a stale entry remains valid for already active readers after
+         * being deleted or replaced with a new entry by an editor (writer). This gives said readers a
+         * chance to finish reading the older entry.
+         *
+         * @throws IllegalArgumentException if the given number of seconds is negative
+         */
+        @CanIgnoreReturnValue
+        public Builder staleEntryInactiveTtlSeconds(int staleEntryInactiveTtlSeconds) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        /**
+         * Creates a new {@code RedisStorageExtension}.
+         */
+        public RedisStorageExtension build() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @FunctionalInterface
+        private interface RedisStorageExtensionFactory {
+
+            RedisStorageExtension create(int editorLockInactiveTtlSeconds, int staleEntryInactiveTtlSeconds);
+        }
     }
-  }
 }

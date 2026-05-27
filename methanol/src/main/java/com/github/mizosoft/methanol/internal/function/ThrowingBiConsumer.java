@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.function;
 
 import java.util.concurrent.CompletionException;
@@ -27,20 +26,14 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 public interface ThrowingBiConsumer<T, U> {
-  void accept(T t, U u) throws Exception;
 
-  /**
-   * Converts this consumer to a {@link Consumer <T>}. If this consumer throws a checked exception,
-   * the returned consumer wraps the former in a {@link java.util.concurrent.CompletionException}.
-   */
-  default BiConsumer<T, U> toUnchecked() {
-    return (t, u) -> {
-      try {
-        accept(t, u);
-      } catch (Exception e) {
-        Unchecked.propagateIfUnchecked(e);
-        throw new CompletionException(e);
-      }
-    };
-  }
+    void accept(T t, U u) throws Exception;
+
+    /**
+     * Converts this consumer to a {@link Consumer <T>}. If this consumer throws a checked exception,
+     * the returned consumer wraps the former in a {@link java.util.concurrent.CompletionException}.
+     */
+    default BiConsumer<T, U> toUnchecked() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

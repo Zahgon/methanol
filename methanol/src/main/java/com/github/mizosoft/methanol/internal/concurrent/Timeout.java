@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.concurrent;
 
 import java.time.Duration;
@@ -27,15 +26,17 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.Future;
 
 public final class Timeout {
-  private final Duration duration;
-  private final Delayer delayer;
 
-  public Timeout(Duration duration, Delayer delayer) {
-    this.duration = duration;
-    this.delayer = delayer;
-  }
+    private final Duration duration;
 
-  public Future<Void> onTimeout(Runnable command, Executor executor) {
-    return delayer.delay(command, duration, executor);
-  }
+    private final Delayer delayer;
+
+    public Timeout(Duration duration, Delayer delayer) {
+        this.duration = duration;
+        this.delayer = delayer;
+    }
+
+    public Future<Void> onTimeout(Runnable command, Executor executor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

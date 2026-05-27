@@ -19,11 +19,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.samples.crawler;
 
 import static com.github.mizosoft.methanol.MediaType.TEXT_HTML;
-
 import com.github.mizosoft.methanol.AdapterCodec;
 import com.github.mizosoft.methanol.MediaType;
 import com.github.mizosoft.methanol.Methanol;
@@ -45,96 +43,63 @@ import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 
 public class Crawler {
-  private final URI inceptionUri;
-  private final int maxVisits;
 
-  private final Methanol client =
-      Methanol.newBuilder()
-          .defaultHeader("Accept", TEXT_HTML.toString())
-          .followRedirects(Redirect.NORMAL)
-          .adapterCodec(AdapterCodec.newBuilder().basic().decoder(new JsoupDecoder()).build())
-          .build();
+    private final URI inceptionUri;
 
-  private final Set<URI> visited = new HashSet<>();
-  private final Queue<URI> toVisit = new ArrayDeque<>();
+    private final int maxVisits;
 
-  Crawler(URI inceptionUri, int maxVisits) {
-    this.inceptionUri = inceptionUri;
-    this.maxVisits = maxVisits;
-  }
+    private final Methanol client = Methanol.newBuilder().defaultHeader("Accept", TEXT_HTML.toString()).followRedirects(Redirect.NORMAL).adapterCodec(AdapterCodec.newBuilder().basic().decoder(new JsoupDecoder()).build()).build();
 
-  void drain() {
-    toVisit.add(inceptionUri);
+    private final Set<URI> visited = new HashSet<>();
 
-    int visits = 0;
-    URI nextUri;
-    while (visits < maxVisits && (nextUri = toVisit.poll()) != null) {
-      try {
-        if (visit(nextUri)) {
-          visits++;
+    private final Queue<URI> toVisit = new ArrayDeque<>();
+
+    Crawler(URI inceptionUri, int maxVisits) {
+        this.inceptionUri = inceptionUri;
+        this.maxVisits = maxVisits;
+    }
+
+    void drain() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    boolean visit(URI uri) throws IOException, InterruptedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    void onPageReceived(URI uri, int responseCode, Document document) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Removes fragment to not visit the same page more than once but with different fragments.
+     */
+    private static URI withoutFragment(URI uri) {
+        try {
+            return new URI(uri.getScheme(), uri.getSchemeSpecificPart(), null);
+        } catch (URISyntaxException e) {
+            throw new IllegalArgumentException("" + uri, e);
         }
-      } catch (Exception e) {
-        System.out.printf("%s -> (failed, %s)%n", nextUri, e);
-      }
     }
 
-    toVisit.clear();
-    visited.clear();
-  }
-
-  boolean visit(URI uri) throws IOException, InterruptedException {
-    if (uri == null
-        || !(uri.getScheme().equalsIgnoreCase("http") || uri.getScheme().equalsIgnoreCase("https"))
-        || !visited.add(uri)) {
-      return false;
+    public static void main(String[] args) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    var response = client.send(MutableRequest.GET(uri), ResponsePayload.class);
-    try (var payload = response.body()) {
-      var document = payload.to(Document.class);
-      onPageReceived(uri, response.statusCode(), document);
-      for (var element : document.select("a[href]")) {
-        toVisit.add(withoutFragment(response.uri().resolve(element.attr("href").trim())));
-      }
+    private static final class JsoupDecoder extends AbstractBodyAdapter implements AbstractBodyAdapter.BaseDecoder {
+
+        JsoupDecoder() {
+            super(MediaType.TEXT_HTML);
+        }
+
+        @Override
+        public boolean supportsType(TypeRef<?> type) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public <T> BodySubscriber<T> toObject(TypeRef<T> typeRef, Hints hints) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-    return true;
-  }
-
-  void onPageReceived(URI uri, int responseCode, Document document) {
-    System.out.printf("%s -> (%d, %s)%n", uri, responseCode, document.title());
-  }
-
-  /** Removes fragment to not visit the same page more than once but with different fragments. */
-  private static URI withoutFragment(URI uri) {
-    try {
-      return new URI(uri.getScheme(), uri.getSchemeSpecificPart(), null);
-    } catch (URISyntaxException e) {
-      throw new IllegalArgumentException("" + uri, e);
-    }
-  }
-
-  public static void main(String[] args) {
-    new Crawler(URI.create("https://en.wikipedia.org/wiki/Bohemian_Rhapsody"), 100).drain();
-  }
-
-  private static final class JsoupDecoder extends AbstractBodyAdapter
-      implements AbstractBodyAdapter.BaseDecoder {
-    JsoupDecoder() {
-      super(MediaType.TEXT_HTML);
-    }
-
-    @Override
-    public boolean supportsType(TypeRef<?> type) {
-      return type.rawType() == Document.class;
-    }
-
-    @Override
-    public <T> BodySubscriber<T> toObject(TypeRef<T> typeRef, Hints hints) {
-      requireSupport(typeRef, hints);
-      var charset = hints.mediaTypeOrAny().charsetOrUtf8();
-      var subscriber = BodySubscribers.mapping(BodySubscribers.ofString(charset), Jsoup::parse);
-      return BodySubscribers.mapping(
-          subscriber, typeRef.exactRawType()::cast); // Safely cast Document to T.
-    }
-  }
 }

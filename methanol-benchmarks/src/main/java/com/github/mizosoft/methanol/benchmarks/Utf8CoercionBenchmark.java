@@ -19,13 +19,11 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.benchmarks;
 
 import static com.github.mizosoft.methanol.testing.TestUtils.load;
 import static java.nio.charset.StandardCharsets.UTF_16;
 import static java.nio.charset.StandardCharsets.UTF_8;
-
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import java.util.List;
 import java.util.Map;
@@ -62,40 +60,30 @@ import org.openjdk.jmh.runner.options.OptionsBuilder;
 @BenchmarkMode(Mode.Throughput)
 @SuppressWarnings("unused")
 public class Utf8CoercionBenchmark extends ClientServerLifecycle {
-  @Param({"ASYNC_PARSER", "BYTE_ARRAY_PARSER"})
-  private @MonotonicNonNull JsonHandler handler;
 
-  private @MonotonicNonNull JsonMapper mapper;
+    @Param({ "ASYNC_PARSER", "BYTE_ARRAY_PARSER" })
+    @MonotonicNonNull
+    private JsonHandler handler;
 
-  @Setup
-  public void setupJsonMapper() {
-    mapper = new JsonMapper();
-  }
+    @MonotonicNonNull
+    private JsonMapper mapper;
 
-  @Benchmark
-  public List<Map<String, Object>> decodeJson() throws Exception {
-    return client.send(defaultGet, info -> handler.createSubscriber(mapper, UTF_16)).body();
-  }
+    @Setup
+    public void setupJsonMapper() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void configureServer(MockWebServer server) {
-    var jsonUtf8 = load(Utf8CoercionBenchmark.class, "/payload/json_utf8.json");
-    var body = new Buffer().writeString(new String(jsonUtf8, UTF_8), UTF_16);
-    server.setDispatcher(
-        new Dispatcher() {
-          @NotNull
-          @Override
-          public MockResponse dispatch(@NotNull RecordedRequest recordedRequest) {
-            return new MockResponse.Builder().body(body.clone()).build();
-          }
-        });
-  }
+    @Benchmark
+    public List<Map<String, Object>> decodeJson() throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static void main(String[] args) throws RunnerException {
-    var builder =
-        new OptionsBuilder()
-            .include(Utf8CoercionBenchmark.class.getSimpleName())
-            .shouldFailOnError(true);
-    new Runner(builder.build()).run();
-  }
+    @Override
+    public void configureServer(MockWebServer server) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static void main(String[] args) throws RunnerException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.store.redis;
 
 import com.github.mizosoft.methanol.internal.Utils;
@@ -43,92 +42,48 @@ import java.io.UncheckedIOException;
 import java.nio.ByteBuffer;
 import java.util.concurrent.Executor;
 
-abstract class AbstractRedisStorageExtension<
-        C extends StatefulConnection<String, ByteBuffer>,
-        CMD extends
-            RedisHashCommands<String, ByteBuffer> & RedisScriptingCommands<String, ByteBuffer>
-                & RedisKeyCommands<String, ByteBuffer> & RedisStringCommands<String, ByteBuffer>,
-        ASYNC_CMD extends
-            RedisHashAsyncCommands<String, ByteBuffer>
-                & RedisScriptingAsyncCommands<String, ByteBuffer>
-                & RedisStringAsyncCommands<String, ByteBuffer>>
-    implements RedisStorageExtension {
-  final RedisConnectionProvider<C> connectionProvider;
-  final int editorLockInactiveTtlSeconds;
-  final int staleEntryInactiveTtlSeconds;
+abstract class AbstractRedisStorageExtension<C extends StatefulConnection<String, ByteBuffer>, CMD extends RedisHashCommands<String, ByteBuffer> & RedisScriptingCommands<String, ByteBuffer> & RedisKeyCommands<String, ByteBuffer> & RedisStringCommands<String, ByteBuffer>, ASYNC_CMD extends RedisHashAsyncCommands<String, ByteBuffer> & RedisScriptingAsyncCommands<String, ByteBuffer> & RedisStringAsyncCommands<String, ByteBuffer>> implements RedisStorageExtension {
 
-  AbstractRedisStorageExtension(
-      RedisConnectionProvider<C> connectionProvider,
-      int editorLockInactiveTtlSeconds,
-      int staleEntryInactiveTtlSeconds) {
-    this.connectionProvider = connectionProvider;
-    this.editorLockInactiveTtlSeconds = editorLockInactiveTtlSeconds;
-    this.staleEntryInactiveTtlSeconds = staleEntryInactiveTtlSeconds;
-  }
+    final RedisConnectionProvider<C> connectionProvider;
 
-  @Override
-  public Store createStore(Executor executor, int appVersion) {
-    try {
-      return Utils.get(
-          connectionProvider
-              .connectAsync()
-              .thenApply(connection -> createStore(connection, appVersion))
-              .toCompletableFuture());
-    } catch (IOException e) {
-      throw new UncheckedIOException(e);
-    } catch (InterruptedException e) {
-      throw new UncheckedIOException(Utils.toInterruptedIOException(e));
-    }
-  }
+    final int editorLockInactiveTtlSeconds;
 
-  abstract AbstractRedisStore<C, CMD, ASYNC_CMD> createStore(C connection, int appVersion);
+    final int staleEntryInactiveTtlSeconds;
 
-  static final class RedisStandaloneStorageExtension
-      extends AbstractRedisStorageExtension<
-          StatefulRedisConnection<String, ByteBuffer>,
-          RedisCommands<String, ByteBuffer>,
-          RedisAsyncCommands<String, ByteBuffer>> {
-    RedisStandaloneStorageExtension(
-        RedisConnectionProvider<StatefulRedisConnection<String, ByteBuffer>> connectionProvider,
-        int editorLockInactiveTtlSeconds,
-        int staleEntryInactiveTtlSeconds) {
-      super(connectionProvider, editorLockInactiveTtlSeconds, staleEntryInactiveTtlSeconds);
+    AbstractRedisStorageExtension(RedisConnectionProvider<C> connectionProvider, int editorLockInactiveTtlSeconds, int staleEntryInactiveTtlSeconds) {
+        this.connectionProvider = connectionProvider;
+        this.editorLockInactiveTtlSeconds = editorLockInactiveTtlSeconds;
+        this.staleEntryInactiveTtlSeconds = staleEntryInactiveTtlSeconds;
     }
 
     @Override
-    RedisStandaloneStore createStore(
-        StatefulRedisConnection<String, ByteBuffer> connection, int appVersion) {
-      return new RedisStandaloneStore(
-          connection,
-          connectionProvider,
-          editorLockInactiveTtlSeconds,
-          staleEntryInactiveTtlSeconds,
-          appVersion);
-    }
-  }
-
-  static final class RedisClusterStorageExtension
-      extends AbstractRedisStorageExtension<
-          StatefulRedisClusterConnection<String, ByteBuffer>,
-          RedisClusterCommands<String, ByteBuffer>,
-          RedisClusterAsyncCommands<String, ByteBuffer>> {
-    RedisClusterStorageExtension(
-        RedisConnectionProvider<StatefulRedisClusterConnection<String, ByteBuffer>>
-            connectionProvider,
-        int editorLockInactiveTtlSeconds,
-        int staleEntryInactiveTtlSeconds) {
-      super(connectionProvider, editorLockInactiveTtlSeconds, staleEntryInactiveTtlSeconds);
+    public Store createStore(Executor executor, int appVersion) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @Override
-    RedisClusterStore createStore(
-        StatefulRedisClusterConnection<String, ByteBuffer> connection, int appVersion) {
-      return new RedisClusterStore(
-          connection,
-          connectionProvider,
-          editorLockInactiveTtlSeconds,
-          staleEntryInactiveTtlSeconds,
-          appVersion);
+    abstract AbstractRedisStore<C, CMD, ASYNC_CMD> createStore(C connection, int appVersion);
+
+    static final class RedisStandaloneStorageExtension extends AbstractRedisStorageExtension<StatefulRedisConnection<String, ByteBuffer>, RedisCommands<String, ByteBuffer>, RedisAsyncCommands<String, ByteBuffer>> {
+
+        RedisStandaloneStorageExtension(RedisConnectionProvider<StatefulRedisConnection<String, ByteBuffer>> connectionProvider, int editorLockInactiveTtlSeconds, int staleEntryInactiveTtlSeconds) {
+            super(connectionProvider, editorLockInactiveTtlSeconds, staleEntryInactiveTtlSeconds);
+        }
+
+        @Override
+        RedisStandaloneStore createStore(StatefulRedisConnection<String, ByteBuffer> connection, int appVersion) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
+
+    static final class RedisClusterStorageExtension extends AbstractRedisStorageExtension<StatefulRedisClusterConnection<String, ByteBuffer>, RedisClusterCommands<String, ByteBuffer>, RedisClusterAsyncCommands<String, ByteBuffer>> {
+
+        RedisClusterStorageExtension(RedisConnectionProvider<StatefulRedisClusterConnection<String, ByteBuffer>> connectionProvider, int editorLockInactiveTtlSeconds, int staleEntryInactiveTtlSeconds) {
+            super(connectionProvider, editorLockInactiveTtlSeconds, staleEntryInactiveTtlSeconds);
+        }
+
+        @Override
+        RedisClusterStore createStore(StatefulRedisClusterConnection<String, ByteBuffer> connection, int appVersion) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

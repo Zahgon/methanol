@@ -19,11 +19,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.cache;
 
 import static java.util.Objects.requireNonNull;
-
 import com.github.mizosoft.methanol.ResponseBuilder;
 import com.github.mizosoft.methanol.TrackedResponse;
 import com.github.mizosoft.methanol.internal.Utils;
@@ -34,30 +32,31 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 
-/** A response with a "raw" body that is yet to be handled. */
+/**
+ * A response with a "raw" body that is yet to be handled.
+ */
 public abstract class RawResponse {
-  final TrackedResponse<?> response;
 
-  RawResponse(TrackedResponse<?> response) {
-    this.response = requireNonNull(response);
-  }
+    final TrackedResponse<?> response;
 
-  public TrackedResponse<?> get() {
-    return response;
-  }
+    RawResponse(TrackedResponse<?> response) {
+        this.response = requireNonNull(response);
+    }
 
-  public <T> TrackedResponse<T> handle(BodyHandler<T> handler)
-      throws IOException, InterruptedException {
-    return Utils.get(handleAsync(handler, FlowSupport.SYNC_EXECUTOR));
-  }
+    public TrackedResponse<?> get() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public abstract <T> CompletableFuture<TrackedResponse<T>> handleAsync(
-      BodyHandler<T> handler, Executor executor);
+    public <T> TrackedResponse<T> handle(BodyHandler<T> handler) throws IOException, InterruptedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public abstract RawResponse with(Consumer<ResponseBuilder<?>> mutator);
+    public abstract <T> CompletableFuture<TrackedResponse<T>> handleAsync(BodyHandler<T> handler, Executor executor);
 
-  @Override
-  public String toString() {
-    return response.toString();
-  }
+    public abstract RawResponse with(Consumer<ResponseBuilder<?>> mutator);
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

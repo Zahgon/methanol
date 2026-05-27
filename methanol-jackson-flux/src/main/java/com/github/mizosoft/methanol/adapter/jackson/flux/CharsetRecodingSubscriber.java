@@ -19,11 +19,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.adapter.jackson.flux;
 
 import static java.util.Objects.requireNonNull;
-
 import com.github.mizosoft.methanol.internal.extensions.ForwardingBodySubscriber;
 import java.net.http.HttpResponse.BodySubscriber;
 import java.nio.ByteBuffer;
@@ -42,114 +40,86 @@ import org.checkerframework.checker.nullness.qual.Nullable;
  * a source charset.
  */
 final class CharsetRecodingSubscriber<T> extends ForwardingBodySubscriber<T> {
-  private static final int TEMP_CHAR_BUFFER = 8 * 1024;
-  private static final ByteBuffer EMPTY_BUFFER = ByteBuffer.allocate(0);
 
-  private final CharBuffer tempCharBuffer = CharBuffer.allocate(TEMP_CHAR_BUFFER);
-  private final CharsetDecoder decoder;
-  private final CharsetEncoder encoder;
-  private @Nullable ByteBuffer leftover;
+    private static final int TEMP_CHAR_BUFFER = 8 * 1024;
 
-  CharsetRecodingSubscriber(
-      BodySubscriber<T> downstream, Charset sourceCharset, Charset targetCharset) {
-    super(downstream);
-    decoder = sourceCharset.newDecoder();
-    encoder = targetCharset.newEncoder();
-  }
+    private static final ByteBuffer EMPTY_BUFFER = ByteBuffer.allocate(0);
 
-  @Override
-  public void onNext(List<ByteBuffer> item) {
-    requireNonNull(item);
-    List<ByteBuffer> recoded;
-    try {
-      recoded = recode(item);
-    } catch (Throwable t) {
-      upstream.cancel();
-      super.onError(t);
-      return;
-    }
-    if (!recoded.isEmpty()) {
-      super.onNext(recoded);
-    }
-  }
+    private final CharBuffer tempCharBuffer = CharBuffer.allocate(TEMP_CHAR_BUFFER);
 
-  @Override
-  public void onComplete() {
-    ByteBuffer flushed;
-    try {
-      flushed = recode(EMPTY_BUFFER, true);
-    } catch (Throwable t) {
-      super.onError(t);
-      return;
+    private final CharsetDecoder decoder;
+
+    private final CharsetEncoder encoder;
+
+    @Nullable
+    private ByteBuffer leftover;
+
+    CharsetRecodingSubscriber(BodySubscriber<T> downstream, Charset sourceCharset, Charset targetCharset) {
+        super(downstream);
+        decoder = sourceCharset.newDecoder();
+        encoder = targetCharset.newEncoder();
     }
 
-    if (flushed.hasRemaining()) {
-      try {
-        super.onNext(List.of(flushed));
-      } catch (Throwable t) {
-        super.onError(t);
-        return;
-      }
-    }
-    super.onComplete();
-  }
-
-  private List<ByteBuffer> recode(List<ByteBuffer> buffers) throws CharacterCodingException {
-    List<ByteBuffer> recodedBuffers = new ArrayList<>(buffers.size());
-    for (var buffer : buffers) {
-      var recodedBuffer = recode(buffer, false);
-      if (recodedBuffer.hasRemaining()) {
-        recodedBuffers.add(recodedBuffer);
-      }
-    }
-    return recodedBuffers.isEmpty() ? List.of() : Collections.unmodifiableList(recodedBuffers);
-  }
-
-  private ByteBuffer recode(ByteBuffer buffer, boolean endOfInput) throws CharacterCodingException {
-    // Add any leftover bytes from the previous round.
-    if (leftover != null) {
-      buffer =
-          ByteBuffer.allocate(leftover.remaining() + buffer.remaining())
-              .put(leftover)
-              .put(buffer)
-              .flip();
-      leftover = null;
+    @Override
+    public void onNext(List<ByteBuffer> item) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    int estimatedCapacity =
-        (int) (buffer.remaining() * decoder.averageCharsPerByte() * encoder.averageBytesPerChar());
-    var recodedBuffer = ByteBuffer.allocate(estimatedCapacity);
-    while (true) {
-      var decodeResult = decoder.decode(buffer, tempCharBuffer, endOfInput);
-      if (decodeResult.isUnderflow() && endOfInput) {
-        decodeResult = decoder.flush(tempCharBuffer);
-      }
-      if (decodeResult.isError()) {
-        decodeResult.throwException();
-      }
+    @Override
+    public void onComplete() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      // It's not end of input for the encoder unless the decoder reports an underflow.
-      boolean endOfInputForEncoder = endOfInput && decodeResult.isUnderflow();
-      var encodeResult = encoder.encode(tempCharBuffer.flip(), recodedBuffer, endOfInputForEncoder);
-      tempCharBuffer.compact(); // Might not have been completely consumed.
-      if (encodeResult.isUnderflow() && endOfInputForEncoder) {
-        encodeResult = encoder.flush(recodedBuffer);
-      }
-      if (encodeResult.isError()) {
-        encodeResult.throwException();
-      }
-
-      if (encodeResult.isOverflow()) {
-        // We need a bigger output buffer.
-        int newCapacity = recodedBuffer.capacity() + Math.max(1, recodedBuffer.capacity() >>> 1);
-        recodedBuffer = ByteBuffer.allocate(newCapacity).put(recodedBuffer.flip());
-      } else if (encodeResult.isUnderflow() && decodeResult.isUnderflow()) {
-        // This round is done.
-        if (buffer.hasRemaining()) {
-          leftover = buffer.slice(); // Save unconsumed data for next round.
+    private List<ByteBuffer> recode(List<ByteBuffer> buffers) throws CharacterCodingException {
+        List<ByteBuffer> recodedBuffers = new ArrayList<>(buffers.size());
+        for (var buffer : buffers) {
+            var recodedBuffer = recode(buffer, false);
+            if (recodedBuffer.hasRemaining()) {
+                recodedBuffers.add(recodedBuffer);
+            }
         }
-        return recodedBuffer.flip();
-      }
+        return recodedBuffers.isEmpty() ? List.of() : Collections.unmodifiableList(recodedBuffers);
     }
-  }
+
+    private ByteBuffer recode(ByteBuffer buffer, boolean endOfInput) throws CharacterCodingException {
+        // Add any leftover bytes from the previous round.
+        if (leftover != null) {
+            buffer = ByteBuffer.allocate(leftover.remaining() + buffer.remaining()).put(leftover).put(buffer).flip();
+            leftover = null;
+        }
+        int estimatedCapacity = (int) (buffer.remaining() * decoder.averageCharsPerByte() * encoder.averageBytesPerChar());
+        var recodedBuffer = ByteBuffer.allocate(estimatedCapacity);
+        while (true) {
+            var decodeResult = decoder.decode(buffer, tempCharBuffer, endOfInput);
+            if (decodeResult.isUnderflow() && endOfInput) {
+                decodeResult = decoder.flush(tempCharBuffer);
+            }
+            if (decodeResult.isError()) {
+                decodeResult.throwException();
+            }
+            // It's not end of input for the encoder unless the decoder reports an underflow.
+            boolean endOfInputForEncoder = endOfInput && decodeResult.isUnderflow();
+            var encodeResult = encoder.encode(tempCharBuffer.flip(), recodedBuffer, endOfInputForEncoder);
+            // Might not have been completely consumed.
+            tempCharBuffer.compact();
+            if (encodeResult.isUnderflow() && endOfInputForEncoder) {
+                encodeResult = encoder.flush(recodedBuffer);
+            }
+            if (encodeResult.isError()) {
+                encodeResult.throwException();
+            }
+            if (encodeResult.isOverflow()) {
+                // We need a bigger output buffer.
+                int newCapacity = recodedBuffer.capacity() + Math.max(1, recodedBuffer.capacity() >>> 1);
+                recodedBuffer = ByteBuffer.allocate(newCapacity).put(recodedBuffer.flip());
+            } else if (encodeResult.isUnderflow() && decodeResult.isUnderflow()) {
+                // This round is done.
+                if (buffer.hasRemaining()) {
+                    // Save unconsumed data for next round.
+                    leftover = buffer.slice();
+                }
+                return recodedBuffer.flip();
+            }
+        }
+    }
 }

@@ -19,12 +19,10 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.store.redis;
 
 import static com.github.mizosoft.methanol.internal.Validate.castNonNull;
 import static com.github.mizosoft.methanol.internal.Validate.requireState;
-
 import io.lettuce.core.RedisException;
 import io.lettuce.core.api.sync.RedisScriptingCommands;
 import io.lettuce.core.cluster.api.StatefulRedisClusterConnection;
@@ -44,136 +42,111 @@ import java.util.stream.Collectors;
 import org.checkerframework.checker.nullness.qual.EnsuresNonNullIf;
 import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
 
-/** A {@code Store} implementation backed by a Redis Cluster. */
-class RedisClusterStore
-    extends AbstractRedisStore<
-        StatefulRedisClusterConnection<String, ByteBuffer>,
-        RedisClusterCommands<String, ByteBuffer>,
-        RedisClusterAsyncCommands<String, ByteBuffer>> {
-  RedisClusterStore(
-      StatefulRedisClusterConnection<String, ByteBuffer> connection,
-      RedisConnectionProvider<StatefulRedisClusterConnection<String, ByteBuffer>>
-          connectionProvider,
-      int editorLockInactiveTtlSeconds,
-      int staleEntryInactiveTtlSeconds,
-      int appVersion) {
-    super(
-        connection,
-        connectionProvider,
-        editorLockInactiveTtlSeconds,
-        staleEntryInactiveTtlSeconds,
-        appVersion,
-        "");
-  }
+/**
+ * A {@code Store} implementation backed by a Redis Cluster.
+ */
+class RedisClusterStore extends AbstractRedisStore<StatefulRedisClusterConnection<String, ByteBuffer>, RedisClusterCommands<String, ByteBuffer>, RedisClusterAsyncCommands<String, ByteBuffer>> {
 
-  @Override
-  RedisClusterCommands<String, ByteBuffer> commands() {
-    return connection.sync();
-  }
-
-  @Override
-  RedisClusterAsyncCommands<String, ByteBuffer> asyncCommands() {
-    return connection.async();
-  }
-
-  @Override
-  boolean removeAllEntries(List<String> entryKeys) {
-    boolean removedAny = false;
-    for (var entryKey : entryKeys) {
-      removedAny |= removeEntry(entryKey, ANY_ENTRY_VERSION);
+    RedisClusterStore(StatefulRedisClusterConnection<String, ByteBuffer> connection, RedisConnectionProvider<StatefulRedisClusterConnection<String, ByteBuffer>> connectionProvider, int editorLockInactiveTtlSeconds, int staleEntryInactiveTtlSeconds, int appVersion) {
+        super(connection, connectionProvider, editorLockInactiveTtlSeconds, staleEntryInactiveTtlSeconds, appVersion, "");
     }
-    return removedAny;
-  }
 
-  @Override
-  public Iterator<Viewer> iterator() {
-    return new ClusterScanningIterator(connection.getPartitions());
-  }
+    @Override
+    RedisClusterCommands<String, ByteBuffer> commands() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** An iterator that scans for entries on all master cluster nodes. */
-  // TODO this can be more sophisticated. We can exploit replicas for scanning, and never scan more
-  //      than one replica related to the same master to avoid useless duplication.
-  private final class ClusterScanningIterator implements Iterator<Viewer> {
+    @Override
+    RedisClusterAsyncCommands<String, ByteBuffer> asyncCommands() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    boolean removeAllEntries(List<String> entryKeys) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Iterator<Viewer> iterator() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
     /**
-     * The set of keys seen so far, tracked to avoid returning duplicate entries. In addition to the
-     * possibility of getting duplicate entries from the same node (see {@link
-     * ScanningViewerIterator}), multiple nodes related to the same keyspace (master & replicas) can
-     * be scanned if the client's topology isn't up-to-date.
+     * An iterator that scans for entries on all master cluster nodes.
      */
-    private final Set<String> seenKeys = new HashSet<>();
+    // TODO this can be more sophisticated. We can exploit replicas for scanning, and never scan more
+    //      than one replica related to the same master to avoid useless duplication.
+    private final class ClusterScanningIterator implements Iterator<Viewer> {
 
-    private final Iterator<RedisClusterNode> nodeIterator;
+        /**
+         * The set of keys seen so far, tracked to avoid returning duplicate entries. In addition to the
+         * possibility of getting duplicate entries from the same node (see {@link
+         * ScanningViewerIterator}), multiple nodes related to the same keyspace (master & replicas) can
+         * be scanned if the client's topology isn't up-to-date.
+         */
+        private final Set<String> seenKeys = new HashSet<>();
 
-    /** The ScanningViewerIterator for the current cluster node. */
-    private @MonotonicNonNull ScanningViewerIterator currentScanningIterator;
+        private final Iterator<RedisClusterNode> nodeIterator;
 
-    private boolean finished;
+        /**
+         * The ScanningViewerIterator for the current cluster node.
+         */
+        @MonotonicNonNull
+        private ScanningViewerIterator currentScanningIterator;
 
-    ClusterScanningIterator(Partitions partitions) {
-      // Make sure to get an unmodifiable snapshot (of masters) as partitions can be mutated by
-      // topology refreshes.
-      this.nodeIterator =
-          partitions.stream()
-              .filter(node -> node.is(NodeFlag.UPSTREAM))
-              .collect(Collectors.toUnmodifiableList())
-              .iterator();
-    }
+        private boolean finished;
 
-    @Override
-    @EnsuresNonNullIf(expression = "currentScanningIterator", result = true)
-    public boolean hasNext() {
-      var scanningIter = currentScanningIterator;
-      return (scanningIter != null && scanningIter.hasNext()) || findNext();
-    }
-
-    @Override
-    public Viewer next() {
-      if (!hasNext()) {
-        throw new NoSuchElementException();
-      }
-      var scanningIter = castNonNull(currentScanningIterator);
-      return scanningIter.next();
-    }
-
-    @Override
-    public void remove() {
-      requireState(currentScanningIterator != null, "next() must be called before remove()");
-      var scanningIter = castNonNull(currentScanningIterator);
-      scanningIter.remove(); // Fails if not preceded by a call to next().
-    }
-
-    @EnsuresNonNullIf(expression = "currentScanningIterator", result = true)
-    private boolean findNext() {
-      while (true) {
-        if (finished) {
-          return false;
+        ClusterScanningIterator(Partitions partitions) {
+            // Make sure to get an unmodifiable snapshot (of masters) as partitions can be mutated by
+            // topology refreshes.
+            this.nodeIterator = partitions.stream().filter(node -> node.is(NodeFlag.UPSTREAM)).collect(Collectors.toUnmodifiableList()).iterator();
         }
 
-        var scanningIter = currentScanningIterator;
-        if (scanningIter != null && scanningIter.hasNext()) {
-          return true;
-        } else if (nodeIterator.hasNext()) {
-          var partition = nodeIterator.next();
-          RedisScriptingCommands<String, ByteBuffer> nodeCommands;
-          try {
-            nodeCommands = connection.sync().getConnection(partition.getNodeId());
-          } catch (RedisException e) {
-            logger.log(Level.WARNING, "Exception thrown when connecting to cluster node", e);
-            finished = true;
-            return false;
-          }
-
-          var nextScanningIter =
-              new ScanningViewerIterator(toEntryKey("*"), seenKeys, nodeCommands);
-          if (nextScanningIter.hasNext()) {
-            currentScanningIterator = nextScanningIter;
-            return true;
-          }
-        } else {
-          finished = true;
-          return false;
+        @Override
+        @EnsuresNonNullIf(expression = "currentScanningIterator", result = true)
+        public boolean hasNext() {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-      }
+
+        @Override
+        public Viewer next() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public void remove() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @EnsuresNonNullIf(expression = "currentScanningIterator", result = true)
+        private boolean findNext() {
+            while (true) {
+                if (finished) {
+                    return false;
+                }
+                var scanningIter = currentScanningIterator;
+                if (scanningIter != null && scanningIter.hasNext()) {
+                    return true;
+                } else if (nodeIterator.hasNext()) {
+                    var partition = nodeIterator.next();
+                    RedisScriptingCommands<String, ByteBuffer> nodeCommands;
+                    try {
+                        nodeCommands = connection.sync().getConnection(partition.getNodeId());
+                    } catch (RedisException e) {
+                        logger.log(Level.WARNING, "Exception thrown when connecting to cluster node", e);
+                        finished = true;
+                        return false;
+                    }
+                    var nextScanningIter = new ScanningViewerIterator(toEntryKey("*"), seenKeys, nodeCommands);
+                    if (nextScanningIter.hasNext()) {
+                        currentScanningIterator = nextScanningIter;
+                        return true;
+                    }
+                } else {
+                    finished = true;
+                    return false;
+                }
+            }
+        }
     }
-  }
 }

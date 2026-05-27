@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.adapter.jaxb;
 
 import java.util.concurrent.ConcurrentHashMap;
@@ -30,30 +29,24 @@ import javax.xml.bind.Marshaller;
 import javax.xml.bind.Unmarshaller;
 
 final class CachingJaxbBindingFactory implements JaxbBindingFactory {
-  private final ConcurrentMap<Class<?>, JAXBContext> cachedContexts = new ConcurrentHashMap<>();
 
-  CachingJaxbBindingFactory() {}
+    private final ConcurrentMap<Class<?>, JAXBContext> cachedContexts = new ConcurrentHashMap<>();
 
-  @Override
-  public Marshaller createMarshaller(Class<?> boundClass) throws JAXBException {
-    return getOrCreateContext(boundClass).createMarshaller();
-  }
+    CachingJaxbBindingFactory() {
+    }
 
-  @Override
-  public Unmarshaller createUnmarshaller(Class<?> boundClass) throws JAXBException {
-    return getOrCreateContext(boundClass).createUnmarshaller();
-  }
+    @Override
+    public Marshaller createMarshaller(Class<?> boundClass) throws JAXBException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // Visible for testing.
-  JAXBContext getOrCreateContext(Class<?> boundClass) {
-    return cachedContexts.computeIfAbsent(
-        boundClass,
-        c -> {
-          try {
-            return JAXBContext.newInstance(c);
-          } catch (JAXBException e) {
-            throw new UncheckedJaxbException(e);
-          }
-        });
-  }
+    @Override
+    public Unmarshaller createUnmarshaller(Class<?> boundClass) throws JAXBException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // Visible for testing.
+    JAXBContext getOrCreateContext(Class<?> boundClass) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

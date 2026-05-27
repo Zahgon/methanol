@@ -19,11 +19,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.adapter.jackson;
 
 import static java.util.Objects.requireNonNull;
-
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.github.mizosoft.methanol.BodyAdapter;
@@ -43,165 +41,140 @@ import java.io.Writer;
  * {@link BodyAdapter adapters}.
  */
 public class JacksonAdapterFactory {
-  private JacksonAdapterFactory() {}
 
-  /**
-   * Creates an encoder that uses a default {@code ObjectMapper} for JSON and is only compatible
-   * with {@code application/json}.
-   *
-   * @deprecated Use {@link #createJsonEncoder()}.
-   */
-  @Deprecated
-  @InlineMe(
-      replacement = "JacksonAdapterFactory.createJsonEncoder()",
-      imports = "com.github.mizosoft.methanol.adapter.jackson.JacksonAdapterFactory")
-  public static Encoder createEncoder() {
-    return createJsonEncoder();
-  }
-
-  /**
-   * Creates an encoder that uses the given {@code ObjectMapper} and is only compatible with {@code
-   * application/json}.
-   *
-   * @deprecated Use {@link #createJsonEncoder(ObjectMapper)}.
-   */
-  @Deprecated
-  @InlineMe(
-      replacement = "JacksonAdapterFactory.createJsonEncoder(mapper)",
-      imports = "com.github.mizosoft.methanol.adapter.jackson.JacksonAdapterFactory")
-  public static Encoder createEncoder(ObjectMapper mapper) {
-    return createJsonEncoder(mapper);
-  }
-
-  /**
-   * Creates an encoder that uses a default {@code ObjectMapper} for JSON and is only compatible
-   * with {@code application/json}.
-   */
-  public static Encoder createJsonEncoder() {
-    return createJsonEncoder(new JsonMapper());
-  }
-
-  /**
-   * Creates an encoder that uses the given {@code ObjectMapper} and is only compatible with {@code
-   * application/json}.
-   */
-  public static Encoder createJsonEncoder(ObjectMapper mapper) {
-    return createEncoder(mapper, MediaType.APPLICATION_JSON);
-  }
-
-  /**
-   * Creates an encoder that uses the given {@code ObjectMapper} and is compatible with the given
-   * media types.
-   */
-  public static Encoder createEncoder(
-      ObjectMapper mapper, MediaType firstMediaType, MediaType... otherMediaTypes) {
-    return createEncoder(mapper, ObjectWriterFactory.getDefault(), firstMediaType, otherMediaTypes);
-  }
-
-  /**
-   * Creates an encoder that uses the given {@code ObjectMapper} and is compatible with the given
-   * media types. The encoder creates {@code ObjectWriters} using the given factory.
-   */
-  public static Encoder createEncoder(
-      ObjectMapper mapper,
-      ObjectWriterFactory writerFactory,
-      MediaType firstMediaType,
-      MediaType... otherMediaTypes) {
-    return isBinaryFormat(mapper)
-        ? new BinaryFormatEncoder(
-            mapper, writerFactory, toMediaTypeArray(firstMediaType, otherMediaTypes))
-        : new TextFormatEncoder(
-            mapper, writerFactory, toMediaTypeArray(firstMediaType, otherMediaTypes));
-  }
-
-  /**
-   * Creates a decoder that uses a default {@code ObjectMapper} for JSON and is only compatible with
-   * {@code application/json}.
-   *
-   * @deprecated Use {@link #createJsonDecoder()}.
-   */
-  @Deprecated
-  @InlineMe(
-      replacement = "JacksonAdapterFactory.createJsonDecoder()",
-      imports = "com.github.mizosoft.methanol.adapter.jackson.JacksonAdapterFactory")
-  public static Decoder createDecoder() {
-    return createJsonDecoder();
-  }
-
-  /**
-   * Creates a decoder that uses the given {@code ObjectMapper} and is only compatible with {@code
-   * application/json}.
-   *
-   * @deprecated Use {@link #createJsonDecoder(ObjectMapper)}.
-   */
-  @Deprecated
-  @InlineMe(
-      replacement = "JacksonAdapterFactory.createJsonDecoder(mapper)",
-      imports = "com.github.mizosoft.methanol.adapter.jackson.JacksonAdapterFactory")
-  public static Decoder createDecoder(ObjectMapper mapper) {
-    return createJsonDecoder(mapper);
-  }
-
-  /**
-   * Creates a decoder that uses a default {@code ObjectMapper} for JSON and is only compatible with
-   * {@code application/json}.
-   */
-  public static Decoder createJsonDecoder() {
-    return createJsonDecoder(new JsonMapper());
-  }
-
-  /**
-   * Creates a decoder that uses the given {@code ObjectMapper} and is only compatible with {@code
-   * application/json}.
-   */
-  public static Decoder createJsonDecoder(ObjectMapper mapper) {
-    return createDecoder(mapper, MediaType.APPLICATION_JSON);
-  }
-
-  /**
-   * Creates a decoder that uses the given {@code ObjectMapper} and is compatible with the given
-   * media types.
-   */
-  public static Decoder createDecoder(
-      ObjectMapper mapper, MediaType firstMediaType, MediaType... otherMediaTypes) {
-    return createDecoder(mapper, ObjectReaderFactory.getDefault(), firstMediaType, otherMediaTypes);
-  }
-
-  /**
-   * Creates a decoder that uses the given {@code ObjectMapper} and is compatible with the given
-   * media types. The decoder creates {@code ObjectReaders} using the given factory.
-   */
-  public static Decoder createDecoder(
-      ObjectMapper mapper,
-      ObjectReaderFactory readerFactory,
-      MediaType firstMediaType,
-      MediaType... otherMediaTypes) {
-    return isBinaryFormat(mapper)
-        ? new BinaryFormatDecoder(
-            mapper, readerFactory, toMediaTypeArray(firstMediaType, otherMediaTypes))
-        : new TextFormatDecoder(
-            mapper, readerFactory, toMediaTypeArray(firstMediaType, otherMediaTypes));
-  }
-
-  private static MediaType[] toMediaTypeArray(
-      MediaType firstMediaType, MediaType... otherMediaTypes) {
-    requireNonNull(firstMediaType);
-    requireNonNull(otherMediaTypes);
-    var mediaTypeArray = new MediaType[1 + otherMediaTypes.length];
-    mediaTypeArray[0] = firstMediaType;
-    System.arraycopy(otherMediaTypes, 0, mediaTypeArray, 1, otherMediaTypes.length);
-    return mediaTypeArray;
-  }
-
-  private static boolean isBinaryFormat(ObjectMapper mapper) {
-    var factory = mapper.getFactory();
-    try {
-      factory.createGenerator(Writer.nullWriter());
-    } catch (UnsupportedOperationException e) {
-      return true;
-    } catch (IOException ignored) {
-      // Assume text format.
+    private JacksonAdapterFactory() {
     }
-    return false;
-  }
+
+    /**
+     * Creates an encoder that uses a default {@code ObjectMapper} for JSON and is only compatible
+     * with {@code application/json}.
+     *
+     * @deprecated Use {@link #createJsonEncoder()}.
+     */
+    @Deprecated
+    @InlineMe(replacement = "JacksonAdapterFactory.createJsonEncoder()", imports = "com.github.mizosoft.methanol.adapter.jackson.JacksonAdapterFactory")
+    public static Encoder createEncoder() {
+        return createJsonEncoder();
+    }
+
+    /**
+     * Creates an encoder that uses the given {@code ObjectMapper} and is only compatible with {@code
+     * application/json}.
+     *
+     * @deprecated Use {@link #createJsonEncoder(ObjectMapper)}.
+     */
+    @Deprecated
+    @InlineMe(replacement = "JacksonAdapterFactory.createJsonEncoder(mapper)", imports = "com.github.mizosoft.methanol.adapter.jackson.JacksonAdapterFactory")
+    public static Encoder createEncoder(ObjectMapper mapper) {
+        return createJsonEncoder(mapper);
+    }
+
+    /**
+     * Creates an encoder that uses a default {@code ObjectMapper} for JSON and is only compatible
+     * with {@code application/json}.
+     */
+    public static Encoder createJsonEncoder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Creates an encoder that uses the given {@code ObjectMapper} and is only compatible with {@code
+     * application/json}.
+     */
+    public static Encoder createJsonEncoder(ObjectMapper mapper) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Creates an encoder that uses the given {@code ObjectMapper} and is compatible with the given
+     * media types.
+     */
+    public static Encoder createEncoder(ObjectMapper mapper, MediaType firstMediaType, MediaType... otherMediaTypes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Creates an encoder that uses the given {@code ObjectMapper} and is compatible with the given
+     * media types. The encoder creates {@code ObjectWriters} using the given factory.
+     */
+    public static Encoder createEncoder(ObjectMapper mapper, ObjectWriterFactory writerFactory, MediaType firstMediaType, MediaType... otherMediaTypes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Creates a decoder that uses a default {@code ObjectMapper} for JSON and is only compatible with
+     * {@code application/json}.
+     *
+     * @deprecated Use {@link #createJsonDecoder()}.
+     */
+    @Deprecated
+    @InlineMe(replacement = "JacksonAdapterFactory.createJsonDecoder()", imports = "com.github.mizosoft.methanol.adapter.jackson.JacksonAdapterFactory")
+    public static Decoder createDecoder() {
+        return createJsonDecoder();
+    }
+
+    /**
+     * Creates a decoder that uses the given {@code ObjectMapper} and is only compatible with {@code
+     * application/json}.
+     *
+     * @deprecated Use {@link #createJsonDecoder(ObjectMapper)}.
+     */
+    @Deprecated
+    @InlineMe(replacement = "JacksonAdapterFactory.createJsonDecoder(mapper)", imports = "com.github.mizosoft.methanol.adapter.jackson.JacksonAdapterFactory")
+    public static Decoder createDecoder(ObjectMapper mapper) {
+        return createJsonDecoder(mapper);
+    }
+
+    /**
+     * Creates a decoder that uses a default {@code ObjectMapper} for JSON and is only compatible with
+     * {@code application/json}.
+     */
+    public static Decoder createJsonDecoder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Creates a decoder that uses the given {@code ObjectMapper} and is only compatible with {@code
+     * application/json}.
+     */
+    public static Decoder createJsonDecoder(ObjectMapper mapper) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Creates a decoder that uses the given {@code ObjectMapper} and is compatible with the given
+     * media types.
+     */
+    public static Decoder createDecoder(ObjectMapper mapper, MediaType firstMediaType, MediaType... otherMediaTypes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Creates a decoder that uses the given {@code ObjectMapper} and is compatible with the given
+     * media types. The decoder creates {@code ObjectReaders} using the given factory.
+     */
+    public static Decoder createDecoder(ObjectMapper mapper, ObjectReaderFactory readerFactory, MediaType firstMediaType, MediaType... otherMediaTypes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private static MediaType[] toMediaTypeArray(MediaType firstMediaType, MediaType... otherMediaTypes) {
+        requireNonNull(firstMediaType);
+        requireNonNull(otherMediaTypes);
+        var mediaTypeArray = new MediaType[1 + otherMediaTypes.length];
+        mediaTypeArray[0] = firstMediaType;
+        System.arraycopy(otherMediaTypes, 0, mediaTypeArray, 1, otherMediaTypes.length);
+        return mediaTypeArray;
+    }
+
+    private static boolean isBinaryFormat(ObjectMapper mapper) {
+        var factory = mapper.getFactory();
+        try {
+            factory.createGenerator(Writer.nullWriter());
+        } catch (UnsupportedOperationException e) {
+            return true;
+        } catch (IOException ignored) {
+            // Assume text format.
+        }
+        return false;
+    }
 }

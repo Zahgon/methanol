@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.benchmarks;
 
 import com.fasterxml.jackson.databind.json.JsonMapper;
@@ -33,21 +32,22 @@ import java.util.Map;
 
 @SuppressWarnings("unused")
 public enum JsonHandler {
-  ASYNC_PARSER {
-    @Override
-    BodySubscriber<List<Map<String, Object>>> createSubscriber(JsonMapper mapper, Charset charset) {
-      return JacksonAdapterFactory.createJsonDecoder(mapper)
-          .toObject(new TypeRef<>() {}, MediaType.APPLICATION_JSON.withCharset(charset));
-    }
-  },
-  BYTE_ARRAY_PARSER {
-    @Override
-    BodySubscriber<List<Map<String, Object>>> createSubscriber(JsonMapper mapper, Charset charset) {
-      return new ByteArrayJacksonDecoder(mapper, MediaType.APPLICATION_JSON)
-          .toObject(new TypeRef<>() {}, MediaType.APPLICATION_JSON.withCharset(charset));
-    }
-  };
 
-  abstract BodySubscriber<List<Map<String, Object>>> createSubscriber(
-      JsonMapper mapper, Charset charset);
+    ASYNC_PARSER {
+
+        @Override
+        BodySubscriber<List<Map<String, Object>>> createSubscriber(JsonMapper mapper, Charset charset) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+    , BYTE_ARRAY_PARSER {
+
+        @Override
+        BodySubscriber<List<Map<String, Object>>> createSubscriber(JsonMapper mapper, Charset charset) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+    ;
+
+    abstract BodySubscriber<List<Map<String, Object>>> createSubscriber(JsonMapper mapper, Charset charset);
 }

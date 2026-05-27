@@ -19,11 +19,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.cache;
 
 import static java.util.Objects.requireNonNull;
-
 import com.github.mizosoft.methanol.ResponseBuilder;
 import com.github.mizosoft.methanol.TrackedResponse;
 import com.github.mizosoft.methanol.internal.cache.Store.Editor;
@@ -37,44 +35,36 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.Flow.Publisher;
 import java.util.function.Consumer;
 
-/** A {@code RawResponse} retrieved from cache. */
+/**
+ * A {@code RawResponse} retrieved from cache.
+ */
 public final class CacheResponse extends PublisherResponse implements Closeable {
-  private final Viewer viewer;
-  private final Executor executor;
 
-  public CacheResponse(
-      TrackedResponse<?> response,
-      Viewer viewer,
-      Executor executor,
-      CacheReadingPublisher.Listener readListener) {
-    this(response, new CacheReadingPublisher(viewer, executor, readListener), viewer, executor);
-  }
+    private final Viewer viewer;
 
-  private CacheResponse(
-      TrackedResponse<?> response,
-      Publisher<List<ByteBuffer>> body,
-      Viewer viewer,
-      Executor executor) {
-    super(response, body);
-    this.viewer = requireNonNull(viewer);
-    this.executor = requireNonNull(executor);
-  }
+    private final Executor executor;
 
-  @Override
-  public CacheResponse with(Consumer<ResponseBuilder<?>> mutator) {
-    return new CacheResponse(
-        ResponseBuilder.from(response).apply(mutator).buildTrackedResponse(),
-        publisher,
-        viewer,
-        executor);
-  }
+    public CacheResponse(TrackedResponse<?> response, Viewer viewer, Executor executor, CacheReadingPublisher.Listener readListener) {
+        this(response, new CacheReadingPublisher(viewer, executor, readListener), viewer, executor);
+    }
 
-  @Override
-  public void close() {
-    viewer.close();
-  }
+    private CacheResponse(TrackedResponse<?> response, Publisher<List<ByteBuffer>> body, Viewer viewer, Executor executor) {
+        super(response, body);
+        this.viewer = requireNonNull(viewer);
+        this.executor = requireNonNull(executor);
+    }
 
-  public CompletableFuture<Optional<Editor>> edit() {
-    return viewer.edit(executor);
-  }
+    @Override
+    public CacheResponse with(Consumer<ResponseBuilder<?>> mutator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public CompletableFuture<Optional<Editor>> edit() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

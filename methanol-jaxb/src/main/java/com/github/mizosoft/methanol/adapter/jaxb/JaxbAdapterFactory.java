@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.adapter.jaxb;
 
 import com.github.mizosoft.methanol.BodyAdapter;
@@ -31,27 +30,35 @@ import com.github.mizosoft.methanol.BodyAdapter.Encoder;
  * {@link BodyAdapter adapters}.
  */
 public class JaxbAdapterFactory {
-  private JaxbAdapterFactory() {}
 
-  /**
-   * Creates an encoder using the {@link JaxbBindingFactory#create() default JaxbBindingFactory}.
-   */
-  public static Encoder createEncoder() {
-    return createEncoder(JaxbBindingFactory.create());
-  }
+    private JaxbAdapterFactory() {
+    }
 
-  /** Creates an encoder using the given {@code JaxbBindingFactory}. */
-  public static Encoder createEncoder(JaxbBindingFactory jaxbFactory) {
-    return new JaxbAdapter.Encoder(jaxbFactory);
-  }
+    /**
+     * Creates an encoder using the {@link JaxbBindingFactory#create() default JaxbBindingFactory}.
+     */
+    public static Encoder createEncoder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Creates a decoder using the {@link JaxbBindingFactory#create() default JaxbBindingFactory}. */
-  public static Decoder createDecoder() {
-    return createDecoder(JaxbBindingFactory.create());
-  }
+    /**
+     * Creates an encoder using the given {@code JaxbBindingFactory}.
+     */
+    public static Encoder createEncoder(JaxbBindingFactory jaxbFactory) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Creates a decoder using the given {@code JaxbBindingFactory}. */
-  public static Decoder createDecoder(JaxbBindingFactory jaxbFactory) {
-    return new JaxbAdapter.Decoder(jaxbFactory);
-  }
+    /**
+     * Creates a decoder using the {@link JaxbBindingFactory#create() default JaxbBindingFactory}.
+     */
+    public static Decoder createDecoder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Creates a decoder using the given {@code JaxbBindingFactory}.
+     */
+    public static Decoder createDecoder(JaxbBindingFactory jaxbFactory) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

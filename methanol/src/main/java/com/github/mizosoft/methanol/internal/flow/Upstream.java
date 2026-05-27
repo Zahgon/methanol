@@ -19,96 +19,102 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.flow;
 
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
 import java.util.concurrent.Flow.Subscription;
 
-/** A one-use atomic reference to an upstream subscription. */
+/**
+ * A one-use atomic reference to an upstream subscription.
+ */
 public final class Upstream {
-  private static final Subscription UNSET_SUBSCRIPTION =
-      new Subscription() {
-        @Override
-        public void request(long n) {}
+
+    private static final Subscription UNSET_SUBSCRIPTION = new Subscription() {
 
         @Override
-        public void cancel() {}
-      };
-
-  private static final Subscription CANCELLED_SUBSCRIPTION =
-      new Subscription() {
-        @Override
-        public void request(long n) {}
+        public void request(long n) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
         @Override
-        public void cancel() {}
-      };
+        public void cancel() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    };
 
-  private static final VarHandle SUBSCRIPTION;
+    private static final Subscription CANCELLED_SUBSCRIPTION = new Subscription() {
 
-  static {
-    try {
-      SUBSCRIPTION =
-          MethodHandles.lookup().findVarHandle(Upstream.class, "subscription", Subscription.class);
-    } catch (NoSuchFieldException | IllegalAccessException e) {
-      throw new ExceptionInInitializerError(e);
+        @Override
+        public void request(long n) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public void cancel() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    };
+
+    private static final VarHandle SUBSCRIPTION;
+
+    static {
+        try {
+            SUBSCRIPTION = MethodHandles.lookup().findVarHandle(Upstream.class, "subscription", Subscription.class);
+        } catch (NoSuchFieldException | IllegalAccessException e) {
+            throw new ExceptionInInitializerError(e);
+        }
     }
-  }
 
-  private volatile Subscription subscription = UNSET_SUBSCRIPTION;
+    private volatile Subscription subscription = UNSET_SUBSCRIPTION;
 
-  public Upstream() {}
-
-  /** Returns {@code true} if the subscription was {@link #setOrCancel(Subscription) set}. */
-  public boolean isSet() {
-    return subscription != null;
-  }
-
-  public boolean isCancelled() {
-    return subscription == CANCELLED_SUBSCRIPTION;
-  }
-
-  /** Sets incoming subscription, cancels it if already set. */
-  public boolean setOrCancel(Subscription incoming) {
-    if (!SUBSCRIPTION.compareAndSet(this, UNSET_SUBSCRIPTION, incoming)) {
-      incoming.cancel();
-      return false;
+    public Upstream() {
     }
-    return true;
-  }
 
-  /** Requests {@code n} items from upstream if set. */
-  public void request(long n) {
-    var currentSubscription = subscription;
-    if (currentSubscription != null) {
-      currentSubscription.request(n);
+    /**
+     * Returns {@code true} if the subscription was {@link #setOrCancel(Subscription) set}.
+     */
+    public boolean isSet() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** Cancels the upstream if set. */
-  public void cancel() {
-    var cancelledSubscription = (Subscription) SUBSCRIPTION.getAndSet(this, CANCELLED_SUBSCRIPTION);
-    if (cancelledSubscription != null) {
-      cancelledSubscription.cancel();
+    public boolean isCancelled() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** Just loses the reference to upstream if cancellation it is not required. */
-  public void clear() {
-    subscription = CANCELLED_SUBSCRIPTION;
-  }
-
-  public void cancel(boolean flowInterrupted) {
-    if (flowInterrupted) {
-      cancel();
-    } else {
-      clear();
+    /**
+     * Sets incoming subscription, cancels it if already set.
+     */
+    public boolean setOrCancel(Subscription incoming) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  public Subscription get() {
-    return subscription;
-  }
+    /**
+     * Requests {@code n} items from upstream if set.
+     */
+    public void request(long n) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Cancels the upstream if set.
+     */
+    public void cancel() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Just loses the reference to upstream if cancellation it is not required.
+     */
+    public void clear() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void cancel(boolean flowInterrupted) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Subscription get() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

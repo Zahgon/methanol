@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.concurrent;
 
 import java.time.Duration;
@@ -27,18 +26,24 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ScheduledExecutorService;
 
-/** Delays the execution of a given task. */
+/**
+ * Delays the execution of a given task.
+ */
 public interface Delayer {
 
-  /** Arranges for the task to be submitted to the given executor after the delay is evaluated. */
-  CompletableFuture<Void> delay(Runnable task, Duration delay, Executor executor);
+    /**
+     * Arranges for the task to be submitted to the given executor after the delay is evaluated.
+     */
+    CompletableFuture<Void> delay(Runnable task, Duration delay, Executor executor);
 
-  /** A Delayer that uses a library-wide scheduler. */
-  static Delayer defaultDelayer() {
-    return DefaultDelayer.INSTANCE;
-  }
+    /**
+     * A Delayer that uses a library-wide scheduler.
+     */
+    static Delayer defaultDelayer() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static Delayer of(ScheduledExecutorService scheduler) {
-    return new ScheduledExecutorServiceDelayer(scheduler);
-  }
+    static Delayer of(ScheduledExecutorService scheduler) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

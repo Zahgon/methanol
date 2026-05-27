@@ -19,12 +19,10 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.benchmarks;
 
 import static com.github.mizosoft.methanol.benchmarks.BenchmarkUtils.deflate;
 import static com.github.mizosoft.methanol.testing.TestUtils.load;
-
 import com.github.mizosoft.methanol.MoreBodyHandlers;
 import java.net.http.HttpResponse.BodyHandlers;
 import java.net.http.HttpResponse.BodySubscribers;
@@ -58,49 +56,23 @@ import org.openjdk.jmh.runner.options.OptionsBuilder;
 @OutputTimeUnit(TimeUnit.SECONDS)
 @BenchmarkMode(Mode.Throughput)
 public class DeflateDecoderBenchmark extends ClientServerLifecycle {
-  @Benchmark
-  public byte[] readBytesInflaterInputStream() throws Exception {
-    return client
-        .sendAsync(
-            defaultGet,
-            info ->
-                BodySubscribers.mapping(BodySubscribers.ofInputStream(), InflaterInputStream::new))
-        .join()
-        .body()
-        .readAllBytes();
-  }
 
-  @Benchmark
-  public byte[] readBytesDeflateDecoder() throws Exception {
-    return client
-        .sendAsync(defaultGet, MoreBodyHandlers.decoding(BodyHandlers.ofInputStream()))
-        .join()
-        .body()
-        .readAllBytes();
-  }
+    @Benchmark
+    public byte[] readBytesInflaterInputStream() throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void configureServer(MockWebServer server) {
-    byte[] data = load(DeflateDecoderBenchmark.class, "/payload/alice29.txt");
-    var body = new Buffer().write(deflate(data));
-    server.setDispatcher(
-        new Dispatcher() {
-          @NotNull
-          @Override
-          public MockResponse dispatch(@NotNull RecordedRequest recordedRequest) {
-            return new MockResponse.Builder()
-                .addHeader("Content-Encoding", "deflate")
-                .body(body.clone())
-                .build();
-          }
-        });
-  }
+    @Benchmark
+    public byte[] readBytesDeflateDecoder() throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static void main(String[] args) throws RunnerException {
-    var builder =
-        new OptionsBuilder()
-            .include(DeflateDecoderBenchmark.class.getSimpleName())
-            .shouldFailOnError(true);
-    new Runner(builder.build()).run();
-  }
+    @Override
+    public void configureServer(MockWebServer server) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static void main(String[] args) throws RunnerException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

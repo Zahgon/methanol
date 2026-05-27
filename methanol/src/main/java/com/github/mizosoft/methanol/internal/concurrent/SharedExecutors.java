@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.concurrent;
 
 import java.util.concurrent.ExecutorService;
@@ -33,27 +32,28 @@ import java.util.concurrent.atomic.AtomicInteger;
  * user.
  */
 public class SharedExecutors {
-  private static final AtomicInteger nextThreadId = new AtomicInteger();
-  private static final ThreadFactory threadFactory =
-      r -> {
+
+    private static final AtomicInteger nextThreadId = new AtomicInteger();
+
+    private static final ThreadFactory threadFactory = r -> {
         var thread = new Thread(r);
         thread.setName("methanol-thread-" + nextThreadId.getAndIncrement());
         thread.setDaemon(true);
         return thread;
-      };
+    };
 
-  private static final Lazy<ExecutorService> lazyExecutor =
-      Lazy.of(() -> Executors.newCachedThreadPool(threadFactory));
-  private static final Lazy<ScheduledExecutorService> lazyScheduler =
-      Lazy.of(() -> Executors.newScheduledThreadPool(1, threadFactory));
+    private static final Lazy<ExecutorService> lazyExecutor = Lazy.of(() -> Executors.newCachedThreadPool(threadFactory));
 
-  private SharedExecutors() {}
+    private static final Lazy<ScheduledExecutorService> lazyScheduler = Lazy.of(() -> Executors.newScheduledThreadPool(1, threadFactory));
 
-  public static ExecutorService executor() {
-    return lazyExecutor.get();
-  }
+    private SharedExecutors() {
+    }
 
-  public static ScheduledExecutorService scheduler() {
-    return lazyScheduler.get();
-  }
+    public static ExecutorService executor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static ScheduledExecutorService scheduler() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

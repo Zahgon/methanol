@@ -19,40 +19,38 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.extensions;
 
 import static java.util.Objects.requireNonNull;
-
 import com.github.mizosoft.methanol.internal.Utils;
 import java.net.http.HttpRequest.BodyPublisher;
 import java.nio.ByteBuffer;
 import java.util.concurrent.Flow.Subscriber;
 
 public class ForwardingBodyPublisher implements BodyPublisher {
-  private final BodyPublisher delegate;
 
-  protected ForwardingBodyPublisher(BodyPublisher delegate) {
-    this.delegate = requireNonNull(delegate);
-  }
+    private final BodyPublisher delegate;
 
-  protected final BodyPublisher delegate() {
-    return delegate;
-  }
+    protected ForwardingBodyPublisher(BodyPublisher delegate) {
+        this.delegate = requireNonNull(delegate);
+    }
 
-  @Override
-  public long contentLength() {
-    return delegate.contentLength();
-  }
+    protected final BodyPublisher delegate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void subscribe(Subscriber<? super ByteBuffer> subscriber) {
-    requireNonNull(subscriber);
-    delegate.subscribe(subscriber);
-  }
+    @Override
+    public long contentLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String toString() {
-    return Utils.forwardingObjectToString(this, delegate);
-  }
+    @Override
+    public void subscribe(Subscriber<? super ByteBuffer> subscriber) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

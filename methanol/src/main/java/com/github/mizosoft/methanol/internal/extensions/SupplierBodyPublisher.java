@@ -19,11 +19,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.extensions;
 
 import static java.util.Objects.requireNonNull;
-
 import java.net.http.HttpRequest.BodyPublisher;
 import java.nio.ByteBuffer;
 import java.util.concurrent.Flow.Subscriber;
@@ -31,21 +29,23 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 public final class SupplierBodyPublisher<T> implements BodyPublisher {
-  private final Supplier<T> supplier;
-  private final Function<T, BodyPublisher> publisherFactory;
 
-  public SupplierBodyPublisher(Supplier<T> supplier, Function<T, BodyPublisher> publisherFactory) {
-    this.supplier = requireNonNull(supplier);
-    this.publisherFactory = requireNonNull(publisherFactory);
-  }
+    private final Supplier<T> supplier;
 
-  @Override
-  public long contentLength() {
-    return -1;
-  }
+    private final Function<T, BodyPublisher> publisherFactory;
 
-  @Override
-  public void subscribe(Subscriber<? super ByteBuffer> subscriber) {
-    publisherFactory.apply(supplier.get()).subscribe(subscriber);
-  }
+    public SupplierBodyPublisher(Supplier<T> supplier, Function<T, BodyPublisher> publisherFactory) {
+        this.supplier = requireNonNull(supplier);
+        this.publisherFactory = requireNonNull(publisherFactory);
+    }
+
+    @Override
+    public long contentLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void subscribe(Subscriber<? super ByteBuffer> subscriber) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -19,48 +19,33 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.concurrent;
 
 import static com.github.mizosoft.methanol.internal.Validate.requireState;
 import static java.util.Objects.requireNonNull;
-
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Supplier;
 import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
 
 public final class Lazy<T> implements Supplier<T> {
-  private final ReentrantLock lock = new ReentrantLock();
-  private final Supplier<? extends T> factory;
 
-  private volatile @MonotonicNonNull T lazyValue;
+    private final ReentrantLock lock = new ReentrantLock();
 
-  private Lazy(Supplier<? extends T> factory) {
-    this.factory = requireNonNull(factory);
-  }
+    private final Supplier<? extends T> factory;
 
-  @Override
-  public T get() {
-    var value = lazyValue;
-    if (value == null) {
-      // Ensure we're not initializing the value recursively.
-      requireState(!lock.isHeldByCurrentThread(), "Recursive initialization of a lazy value");
+    @MonotonicNonNull
+    private volatile T lazyValue;
 
-      lock.lock();
-      try {
-        value = lazyValue;
-        if (value == null) {
-          value = requireNonNull(factory.get());
-          lazyValue = value;
-        }
-      } finally {
-        lock.unlock();
-      }
+    private Lazy(Supplier<? extends T> factory) {
+        this.factory = requireNonNull(factory);
     }
-    return value;
-  }
 
-  public static <T> Lazy<T> of(Supplier<T> factory) {
-    return new Lazy<>(factory);
-  }
+    @Override
+    public T get() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static <T> Lazy<T> of(Supplier<T> factory) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

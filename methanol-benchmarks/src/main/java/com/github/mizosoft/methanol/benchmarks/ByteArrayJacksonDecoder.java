@@ -19,11 +19,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.benchmarks;
 
 import static java.util.Objects.requireNonNull;
-
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.github.mizosoft.methanol.BodyAdapter;
@@ -37,34 +35,31 @@ import java.net.http.HttpResponse.BodySubscribers;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 final class ByteArrayJacksonDecoder extends AbstractBodyAdapter implements BodyAdapter.Decoder {
-  private final JsonMapper mapper;
 
-  ByteArrayJacksonDecoder(JsonMapper mapper, MediaType mediaType) {
-    super(mediaType);
-    this.mapper = requireNonNull(mapper);
-  }
+    private final JsonMapper mapper;
 
-  @SuppressWarnings("deprecation")
-  @Override
-  public boolean supportsType(TypeRef<?> type) {
-    return mapper.canDeserialize(mapper.constructType(type.type()));
-  }
-
-  @Override
-  public <T> BodySubscriber<T> toObject(TypeRef<T> objectType, @Nullable MediaType mediaType) {
-    requireNonNull(objectType);
-    requireSupport(objectType);
-    requireCompatibleOrNull(mediaType);
-    return BodySubscribers.mapping(
-        BodySubscribers.ofByteArray(), bytes -> readValueUnchecked(objectType, bytes));
-  }
-
-  private <T> T readValueUnchecked(TypeRef<T> type, byte[] body) {
-    try {
-      JsonParser parser = mapper.getFactory().createParser(body);
-      return mapper.readerFor(mapper.constructType(type.type())).readValue(parser);
-    } catch (IOException ioe) {
-      throw new UncheckedIOException(ioe);
+    ByteArrayJacksonDecoder(JsonMapper mapper, MediaType mediaType) {
+        super(mediaType);
+        this.mapper = requireNonNull(mapper);
     }
-  }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public boolean supportsType(TypeRef<?> type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public <T> BodySubscriber<T> toObject(TypeRef<T> objectType, @Nullable MediaType mediaType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private <T> T readValueUnchecked(TypeRef<T> type, byte[] body) {
+        try {
+            JsonParser parser = mapper.getFactory().createParser(body);
+            return mapper.readerFor(mapper.constructType(type.type())).readValue(parser);
+        } catch (IOException ioe) {
+            throw new UncheckedIOException(ioe);
+        }
+    }
 }

@@ -19,12 +19,10 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol;
 
 import static com.github.mizosoft.methanol.internal.Validate.requireArgument;
 import static java.util.Objects.requireNonNull;
-
 import com.github.mizosoft.methanol.internal.cache.DiskStore;
 import com.github.mizosoft.methanol.internal.cache.InternalStorageExtension;
 import com.github.mizosoft.methanol.internal.cache.MemoryStore;
@@ -32,36 +30,25 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
 
-/** An extension that provides a storage backend for an {@link HttpCache}. */
+/**
+ * An extension that provides a storage backend for an {@link HttpCache}.
+ */
 public interface StorageExtension {
 
-  /** Returns a {@code StorageExtension} for saving data in memory, not exceeding the given size. */
-  static StorageExtension inMemory(long maxSize) {
-    requireArgument(maxSize > 0, "Non-positive maxSize: %d", maxSize);
-    return (InternalStorageExtension) (executor, appVersion) -> new MemoryStore(maxSize);
-  }
+    /**
+     * Returns a {@code StorageExtension} for saving data in memory, not exceeding the given size.
+     */
+    static StorageExtension inMemory(long maxSize) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns a {@code StorageExtension} for saving data on disk under the given directory, not
-   * exceeding the given size.
-   *
-   * @throws IllegalArgumentException if {@code maxSize} is not positive
-   */
-  static StorageExtension onDisk(Path directory, long maxSize) {
-    requireNonNull(directory);
-    requireArgument(maxSize > 0, "Non-positive maxSize: %d", maxSize);
-    return (InternalStorageExtension)
-        (executor, appVersion) -> {
-          try {
-            return DiskStore.newBuilder()
-                .directory(directory)
-                .maxSize(maxSize)
-                .executor(executor)
-                .appVersion(appVersion)
-                .build();
-          } catch (IOException e) {
-            throw new UncheckedIOException(e);
-          }
-        };
-  }
+    /**
+     * Returns a {@code StorageExtension} for saving data on disk under the given directory, not
+     * exceeding the given size.
+     *
+     * @throws IllegalArgumentException if {@code maxSize} is not positive
+     */
+    static StorageExtension onDisk(Path directory, long maxSize) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -19,11 +19,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.decoder;
 
 import static java.util.Objects.requireNonNullElse;
-
 import com.github.mizosoft.methanol.decoder.AsyncDecoder.ByteSink;
 import com.github.mizosoft.methanol.decoder.AsyncDecoder.ByteSource;
 import java.nio.ByteBuffer;
@@ -33,47 +31,46 @@ import java.util.zip.Inflater;
 import java.util.zip.ZipException;
 
 class InflaterUtils {
-  private InflaterUtils() {}
 
-  /** Keeps inflating source either till it's exhausted or the inflater is finished. */
-  static void inflateSource(Inflater inflater, ByteSource source, ByteSink sink)
-      throws ZipException {
-    while (source.hasRemaining() && !inflater.finished()) {
-      inflateBlock(inflater, source.currentSource(), sink.currentSink());
+    private InflaterUtils() {
     }
-  }
 
-  /** Same as {@code inflateSource} but with computing the CRC32 checksum of inflated bytes. */
-  static void inflateSourceWithChecksum(
-      Inflater inflater, ByteSource source, ByteSink sink, CRC32 checksum) throws ZipException {
-    while (source.hasRemaining() && !inflater.finished()) {
-      inflateBlockWithChecksum(inflater, source.currentSource(), sink.currentSink(), checksum);
+    /**
+     * Keeps inflating source either till it's exhausted or the inflater is finished.
+     */
+    static void inflateSource(Inflater inflater, ByteSource source, ByteSink sink) throws ZipException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  // Inflate [in, out] block (`in` is swapped only if inflater needs input)
-  private static void inflateBlock(Inflater inflater, ByteBuffer in, ByteBuffer out)
-      throws ZipException {
-    if (inflater.needsInput()) {
-      inflater.setInput(in);
-    } else if (inflater.needsDictionary()) {
-      throw new ZipException("missing preset dictionary");
+    /**
+     * Same as {@code inflateSource} but with computing the CRC32 checksum of inflated bytes.
+     */
+    static void inflateSourceWithChecksum(Inflater inflater, ByteSource source, ByteSink sink, CRC32 checksum) throws ZipException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    try {
-      inflater.inflate(out);
-    } catch (DataFormatException e) {
-      throw new ZipException(requireNonNullElse(e.getMessage(), "wrong deflate format"));
-    }
-  }
 
-  private static void inflateBlockWithChecksum(
-      Inflater inflater, ByteBuffer in, ByteBuffer out, CRC32 checksum) throws ZipException {
-    out.mark();
-    inflateBlock(inflater, in, out);
-    int originalLimit = out.limit();
-    int writtenLimit = out.position();
-    out.reset();
-    checksum.update(out.limit(writtenLimit)); // Consumes to written limit AKA original position
-    out.limit(originalLimit);
-  }
+    // Inflate [in, out] block (`in` is swapped only if inflater needs input)
+    private static void inflateBlock(Inflater inflater, ByteBuffer in, ByteBuffer out) throws ZipException {
+        if (inflater.needsInput()) {
+            inflater.setInput(in);
+        } else if (inflater.needsDictionary()) {
+            throw new ZipException("missing preset dictionary");
+        }
+        try {
+            inflater.inflate(out);
+        } catch (DataFormatException e) {
+            throw new ZipException(requireNonNullElse(e.getMessage(), "wrong deflate format"));
+        }
+    }
+
+    private static void inflateBlockWithChecksum(Inflater inflater, ByteBuffer in, ByteBuffer out, CRC32 checksum) throws ZipException {
+        out.mark();
+        inflateBlock(inflater, in, out);
+        int originalLimit = out.limit();
+        int writtenLimit = out.position();
+        out.reset();
+        // Consumes to written limit AKA original position
+        checksum.update(out.limit(writtenLimit));
+        out.limit(originalLimit);
+    }
 }

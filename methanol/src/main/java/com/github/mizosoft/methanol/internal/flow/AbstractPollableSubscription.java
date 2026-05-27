@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.flow;
 
 import java.util.concurrent.Executor;
@@ -31,35 +30,26 @@ import org.checkerframework.checker.nullness.qual.Nullable;
  * serially, and implementations may assume they're being called from a single thread.
  */
 public abstract class AbstractPollableSubscription<T> extends AbstractSubscription<T> {
-  protected AbstractPollableSubscription(Subscriber<? super T> downstream, Executor executor) {
-    super(downstream, executor);
-  }
 
-  /** Returns the next item, or {@code null} if no items are available. */
-  protected abstract @Nullable T poll();
-
-  /**
-   * Returns {@code true} if downstream is to be completed. Implementation must ensure {@code true}
-   * isn't returned unless the subscription knows it won't produce any more items AND there aren't
-   * any present items expected to be {@link #poll() polled}.
-   */
-  protected abstract boolean isComplete();
-
-  @Override
-  protected long emit(Subscriber<? super T> downstream, long emit) {
-    T next;
-    long submitted = 0;
-    while (true) {
-      if (isComplete()) {
-        cancelOnComplete(downstream);
-        return submitted;
-      } else if (submitted >= emit || (next = poll()) == null) {
-        return submitted; // Exhausted demand or items.
-      } else if (submitOnNext(downstream, next)) {
-        submitted++;
-      } else {
-        return 0;
-      }
+    protected AbstractPollableSubscription(Subscriber<? super T> downstream, Executor executor) {
+        super(downstream, executor);
     }
-  }
+
+    /**
+     * Returns the next item, or {@code null} if no items are available.
+     */
+    @Nullable
+    protected abstract T poll();
+
+    /**
+     * Returns {@code true} if downstream is to be completed. Implementation must ensure {@code true}
+     * isn't returned unless the subscription knows it won't produce any more items AND there aren't
+     * any present items expected to be {@link #poll() polled}.
+     */
+    protected abstract boolean isComplete();
+
+    @Override
+    protected long emit(Subscriber<? super T> downstream, long emit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

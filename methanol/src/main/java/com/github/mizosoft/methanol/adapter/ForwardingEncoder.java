@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.adapter;
 
 import com.github.mizosoft.methanol.BodyAdapter.Encoder;
@@ -28,26 +27,29 @@ import com.github.mizosoft.methanol.TypeRef;
 import java.net.http.HttpRequest.BodyPublisher;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
-/** An {@link Encoder} that forwards calls to another. */
+/**
+ * An {@link Encoder} that forwards calls to another.
+ */
 public class ForwardingEncoder extends ForwardingBodyAdapter implements Encoder {
-  private final Encoder delegate;
 
-  protected ForwardingEncoder(Encoder delegate) {
-    this.delegate = delegate;
-  }
+    private final Encoder delegate;
 
-  @Override
-  protected Encoder delegate() {
-    return delegate;
-  }
+    protected ForwardingEncoder(Encoder delegate) {
+        this.delegate = delegate;
+    }
 
-  @Override
-  public BodyPublisher toBody(Object value, @Nullable MediaType mediaType) {
-    return delegate.toBody(value, mediaType);
-  }
+    @Override
+    protected Encoder delegate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public <T> BodyPublisher toBody(T value, TypeRef<T> typeRef, Hints hints) {
-    return delegate.toBody(value, typeRef, hints);
-  }
+    @Override
+    public BodyPublisher toBody(Object value, @Nullable MediaType mediaType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public <T> BodyPublisher toBody(T value, TypeRef<T> typeRef, Hints hints) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

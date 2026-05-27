@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.decoder;
 
 import com.github.mizosoft.methanol.internal.Utils;
@@ -33,63 +32,78 @@ import java.nio.ByteBuffer;
  */
 public interface AsyncDecoder extends AutoCloseable {
 
-  /** Returns this decoder's encoding. */
-  String encoding();
-
-  /**
-   * Processes whatever data available from the given source, writing decompressed bytes to the
-   * given sink.
-   *
-   * @param source the source of compressed bytes
-   * @param sink the sink of decompressed bytes
-   * @throws IOException if an error occurs while decoding
-   */
-  void decode(ByteSource source, ByteSink sink) throws IOException;
-
-  /** Releases any resources associated with the decoder. Must be idempotent and thread safe. */
-  @Override
-  void close();
-
-  /** A source of bytes for reading the compressed stream as {@code ByteBuffer} chunks. */
-  interface ByteSource {
-
-    /** Returns a read-only {@code ByteBuffer} representing the currently available chunk. */
-    ByteBuffer currentSource();
+    /**
+     * Returns this decoder's encoding.
+     */
+    String encoding();
 
     /**
-     * Pulls {@code min(this.remaining(), dst.remaining())} bytes from this source to the given
-     * destination buffer.
+     * Processes whatever data available from the given source, writing decompressed bytes to the
+     * given sink.
+     *
+     * @param source the source of compressed bytes
+     * @param sink the sink of decompressed bytes
+     * @throws IOException if an error occurs while decoding
      */
-    default void pullBytes(ByteBuffer dst) {
-      int toCopy = (int) Math.min(remaining(), dst.remaining());
-      while (toCopy > 0) {
-        toCopy -= Utils.copyRemaining(currentSource(), dst);
-      }
+    void decode(ByteSource source, ByteSink sink) throws IOException;
+
+    /**
+     * Releases any resources associated with the decoder. Must be idempotent and thread safe.
+     */
+    @Override
+    void close();
+
+    /**
+     * A source of bytes for reading the compressed stream as {@code ByteBuffer} chunks.
+     */
+    interface ByteSource {
+
+        /**
+         * Returns a read-only {@code ByteBuffer} representing the currently available chunk.
+         */
+        ByteBuffer currentSource();
+
+        /**
+         * Pulls {@code min(this.remaining(), dst.remaining())} bytes from this source to the given
+         * destination buffer.
+         */
+        default void pullBytes(ByteBuffer dst) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        /**
+         * Returns the total number of bytes remaining in this source.
+         */
+        long remaining();
+
+        /**
+         * Returns {@code true} if this source has remaining bytes.
+         */
+        default boolean hasRemaining() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        /**
+         * Returns true if this source is final and no more decode operations are to be expected.
+         */
+        boolean finalSource();
     }
 
-    /** Returns the total number of bytes remaining in this source. */
-    long remaining();
+    /**
+     * A sink of bytes for writing the decompressed stream as {@code ByteBuffer} chunks.
+     */
+    interface ByteSink {
 
-    /** Returns {@code true} if this source has remaining bytes. */
-    default boolean hasRemaining() {
-      return remaining() > 0;
+        /**
+         * Returns a {@code ByteBuffer} with available space for writing the decompressed stream.
+         */
+        ByteBuffer currentSink();
+
+        /**
+         * Pushes {@code src.remaining()} bytes from the given source buffer to this sink.
+         */
+        default void pushBytes(ByteBuffer src) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-
-    /** Returns true if this source is final and no more decode operations are to be expected.*/
-    boolean finalSource();
-  }
-
-  /** A sink of bytes for writing the decompressed stream as {@code ByteBuffer} chunks. */
-  interface ByteSink {
-
-    /** Returns a {@code ByteBuffer} with available space for writing the decompressed stream. */
-    ByteBuffer currentSink();
-
-    /** Pushes {@code src.remaining()} bytes from the given source buffer to this sink. */
-    default void pushBytes(ByteBuffer src) {
-      while (src.hasRemaining()) {
-        Utils.copyRemaining(src, currentSink());
-      }
-    }
-  }
 }

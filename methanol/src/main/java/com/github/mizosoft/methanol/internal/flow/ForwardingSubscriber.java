@@ -19,53 +19,50 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.flow;
 
 import static java.util.Objects.requireNonNull;
-
 import com.github.mizosoft.methanol.internal.Utils;
 import java.util.concurrent.Flow.Subscriber;
 import java.util.concurrent.Flow.Subscription;
 
-/** A {@code Subscriber<T>} that forwards to a downstream {@code Subscriber<? super T>}. */
+/**
+ * A {@code Subscriber<T>} that forwards to a downstream {@code Subscriber<? super T>}.
+ */
 public abstract class ForwardingSubscriber<T> implements Subscriber<T> {
-  protected final Upstream upstream = new Upstream();
 
-  protected ForwardingSubscriber() {}
+    protected final Upstream upstream = new Upstream();
 
-  /** Returns the downstream to which signals are forwarded. */
-  protected abstract Subscriber<? super T> delegate();
-
-  @Override
-  public void onSubscribe(Subscription subscription) {
-    requireNonNull(subscription);
-    if (upstream.setOrCancel(subscription)) {
-      delegate().onSubscribe(subscription);
+    protected ForwardingSubscriber() {
     }
-  }
 
-  @Override
-  public void onNext(T item) {
-    requireNonNull(item);
-    delegate().onNext(item);
-  }
+    /**
+     * Returns the downstream to which signals are forwarded.
+     */
+    protected abstract Subscriber<? super T> delegate();
 
-  @Override
-  public void onError(Throwable throwable) {
-    requireNonNull(throwable);
-    upstream.clear();
-    delegate().onError(throwable);
-  }
+    @Override
+    public void onSubscribe(Subscription subscription) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void onComplete() {
-    upstream.clear();
-    delegate().onComplete();
-  }
+    @Override
+    public void onNext(T item) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String toString() {
-    return Utils.forwardingObjectToString(this, delegate());
-  }
+    @Override
+    public void onError(Throwable throwable) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void onComplete() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

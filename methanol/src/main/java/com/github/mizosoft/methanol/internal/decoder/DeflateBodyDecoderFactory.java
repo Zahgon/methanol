@@ -19,28 +19,30 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.decoder;
 
 import com.github.mizosoft.methanol.decoder.AsyncDecoder;
 import com.github.mizosoft.methanol.internal.annotations.DefaultProvider;
 
-/** {@code BodyDecoder.Factory} for "deflate". */
+/**
+ * {@code BodyDecoder.Factory} for "deflate".
+ */
 @DefaultProvider
 public final class DeflateBodyDecoderFactory extends AsyncBodyDecoderFactory {
 
-  /**
-   * Creates a new {@code DeflateBodyDecoderFactory}. Meant to be called by {@code ServiceLoader}.
-   */
-  public DeflateBodyDecoderFactory() {}
+    /**
+     * Creates a new {@code DeflateBodyDecoderFactory}. Meant to be called by {@code ServiceLoader}.
+     */
+    public DeflateBodyDecoderFactory() {
+    }
 
-  @Override
-  public String encoding() {
-    return DeflateDecoder.ENCODING;
-  }
+    @Override
+    public String encoding() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  AsyncDecoder newDecoder() {
-    return new DeflateDecoder();
-  }
+    @Override
+    AsyncDecoder newDecoder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

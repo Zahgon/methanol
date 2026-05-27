@@ -19,19 +19,23 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.adapter.jackson3;
 
 import com.github.mizosoft.methanol.TypeRef;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.ObjectWriter;
 
-/** A strategy for creating an {@link ObjectWriter} for a given type. */
+/**
+ * A strategy for creating an {@link ObjectWriter} for a given type.
+ */
 public interface ObjectWriterFactory {
-  /** Uses the given mapper to create an {@link ObjectWriter} for the given type. */
-  ObjectWriter createWriter(ObjectMapper mapper, TypeRef<?> type);
 
-  static ObjectWriterFactory getDefault() {
-    return (mapper, type) -> mapper.writerFor(mapper.constructType(type.type()));
-  }
+    /**
+     * Uses the given mapper to create an {@link ObjectWriter} for the given type.
+     */
+    ObjectWriter createWriter(ObjectMapper mapper, TypeRef<?> type);
+
+    static ObjectWriterFactory getDefault() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

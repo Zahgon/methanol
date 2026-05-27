@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.adapter.jackson3.flux;
 
 import com.github.mizosoft.methanol.BodyAdapter;
@@ -37,25 +36,35 @@ import tools.jackson.databind.json.JsonMapper;
  * java.util.concurrent.Flow.Publisher}, or {@link org.reactivestreams.Publisher}.
  */
 public class JacksonFluxAdapterFactory {
-  private JacksonFluxAdapterFactory() {}
 
-  /** Creates an encoder that uses a default {@code ObjectMapper} instance. */
-  public static Encoder createEncoder() {
-    return createEncoder(new JsonMapper());
-  }
+    private JacksonFluxAdapterFactory() {
+    }
 
-  /** Creates an encoder that uses the given {@code ObjectMapper} instance. */
-  public static Encoder createEncoder(ObjectMapper mapper) {
-    return new JacksonFluxAdapter.Encoder(mapper);
-  }
+    /**
+     * Creates an encoder that uses a default {@code ObjectMapper} instance.
+     */
+    public static Encoder createEncoder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Creates a decoder that uses a default {@code ObjectMapper} instance. */
-  public static Decoder createDecoder() {
-    return createDecoder(new JsonMapper());
-  }
+    /**
+     * Creates an encoder that uses the given {@code ObjectMapper} instance.
+     */
+    public static Encoder createEncoder(ObjectMapper mapper) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Creates a decoder that uses the given {@code ObjectMapper} instance. */
-  public static Decoder createDecoder(ObjectMapper mapper) {
-    return new JacksonFluxAdapter.Decoder(mapper);
-  }
+    /**
+     * Creates a decoder that uses a default {@code ObjectMapper} instance.
+     */
+    public static Decoder createDecoder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Creates a decoder that uses the given {@code ObjectMapper} instance.
+     */
+    public static Decoder createDecoder(ObjectMapper mapper) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

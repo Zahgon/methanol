@@ -19,11 +19,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.adapter;
 
 import static java.util.Objects.requireNonNull;
-
 import com.github.mizosoft.methanol.ResponsePayload;
 import com.github.mizosoft.methanol.internal.Utils;
 import java.util.concurrent.Executor;
@@ -34,19 +32,20 @@ import java.util.function.Supplier;
  * BasicAdapter.Decoder} as a hint.
  */
 public final class PayloadHandlerExecutor implements Supplier<Executor> {
-  private final Executor executor;
 
-  public PayloadHandlerExecutor(Executor executor) {
-    this.executor = requireNonNull(executor);
-  }
+    private final Executor executor;
 
-  @Override
-  public Executor get() {
-    return executor;
-  }
+    public PayloadHandlerExecutor(Executor executor) {
+        this.executor = requireNonNull(executor);
+    }
 
-  @Override
-  public String toString() {
-    return Utils.toStringIdentityPrefix(this) + "[executor=" + executor + "]";
-  }
+    @Override
+    public Executor get() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

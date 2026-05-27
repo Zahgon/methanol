@@ -19,56 +19,52 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.extensions;
 
 import static java.util.Objects.requireNonNull;
-
 import java.net.http.HttpClient.Version;
 import java.net.http.HttpHeaders;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.ResponseInfo;
 
-/** Implementation of {@code ResponseInfo}. */
+/**
+ * Implementation of {@code ResponseInfo}.
+ */
 public final class ImmutableResponseInfo implements ResponseInfo {
-  private final int statusCode;
-  private final HttpHeaders headers;
-  private final Version version;
 
-  public ImmutableResponseInfo(int statusCode, HttpHeaders headers, Version version) {
-    this.statusCode = statusCode;
-    this.headers = requireNonNull(headers);
-    this.version = requireNonNull(version);
-  }
+    private final int statusCode;
 
-  @Override
-  public int statusCode() {
-    return statusCode;
-  }
+    private final HttpHeaders headers;
 
-  @Override
-  public HttpHeaders headers() {
-    return headers;
-  }
+    private final Version version;
 
-  @Override
-  public Version version() {
-    return version;
-  }
+    public ImmutableResponseInfo(int statusCode, HttpHeaders headers, Version version) {
+        this.statusCode = statusCode;
+        this.headers = requireNonNull(headers);
+        this.version = requireNonNull(version);
+    }
 
-  @Override
-  public String toString() {
-    return getClass().getSimpleName()
-        + "[statusCode="
-        + statusCode
-        + ", headers="
-        + headers
-        + ", version="
-        + version
-        + "]";
-  }
+    @Override
+    public int statusCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static ResponseInfo from(HttpResponse<?> response) {
-    return new ImmutableResponseInfo(response.statusCode(), response.headers(), response.version());
-  }
+    @Override
+    public HttpHeaders headers() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Version version() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static ResponseInfo from(HttpResponse<?> response) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

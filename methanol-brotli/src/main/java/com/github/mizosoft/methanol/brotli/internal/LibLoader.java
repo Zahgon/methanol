@@ -19,29 +19,38 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.brotli.internal;
 
-/** Abstraction for loading native libraries. */
+/**
+ * Abstraction for loading native libraries.
+ */
 interface LibLoader {
-  /** Loads the native library from the specified absolute path. */
-  void load(String absolutePath) throws UnsatisfiedLinkError;
 
-  /** Loads the native library with the specified name from the library path. */
-  void loadLibrary(String libName) throws UnsatisfiedLinkError;
+    /**
+     * Loads the native library from the specified absolute path.
+     */
+    void load(String absolutePath) throws UnsatisfiedLinkError;
 
-  /** System implementation that delegates to {@link System#load} and {@link System#loadLibrary}. */
-  enum SystemLibLoader implements LibLoader {
-    INSTANCE;
+    /**
+     * Loads the native library with the specified name from the library path.
+     */
+    void loadLibrary(String libName) throws UnsatisfiedLinkError;
 
-    @Override
-    public void load(String absolutePath) throws UnsatisfiedLinkError {
-      System.load(absolutePath);
+    /**
+     * System implementation that delegates to {@link System#load} and {@link System#loadLibrary}.
+     */
+    enum SystemLibLoader implements LibLoader {
+
+        INSTANCE;
+
+        @Override
+        public void load(String absolutePath) throws UnsatisfiedLinkError {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public void loadLibrary(String libName) throws UnsatisfiedLinkError {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-
-    @Override
-    public void loadLibrary(String libName) throws UnsatisfiedLinkError {
-      System.loadLibrary(libName);
-    }
-  }
 }

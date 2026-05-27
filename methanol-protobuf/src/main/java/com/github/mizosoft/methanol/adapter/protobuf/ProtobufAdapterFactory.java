@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.adapter.protobuf;
 
 import com.github.mizosoft.methanol.BodyAdapter;
@@ -32,20 +31,29 @@ import com.google.protobuf.ExtensionRegistryLite;
  * {@link BodyAdapter adapters}.
  */
 public class ProtobufAdapterFactory {
-  private ProtobufAdapterFactory() {} // Non-instantiable.
 
-  /** Creates an encoder. */
-  public static Encoder createEncoder() {
-    return new ProtobufAdapter.Encoder();
-  }
+    // Non-instantiable.
+    private ProtobufAdapterFactory() {
+    }
 
-  /** Creates a decoder with an empty {@link ExtensionRegistryLite extension registry}. */
-  public static Decoder createDecoder() {
-    return createDecoder(ExtensionRegistryLite.getEmptyRegistry());
-  }
+    /**
+     * Creates an encoder.
+     */
+    public static Encoder createEncoder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Creates a decoder with the given {@link ExtensionRegistryLite extension registry}. */
-  public static Decoder createDecoder(ExtensionRegistryLite registry) {
-    return new ProtobufAdapter.Decoder(registry);
-  }
+    /**
+     * Creates a decoder with an empty {@link ExtensionRegistryLite extension registry}.
+     */
+    public static Decoder createDecoder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Creates a decoder with the given {@link ExtensionRegistryLite extension registry}.
+     */
+    public static Decoder createDecoder(ExtensionRegistryLite registry) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

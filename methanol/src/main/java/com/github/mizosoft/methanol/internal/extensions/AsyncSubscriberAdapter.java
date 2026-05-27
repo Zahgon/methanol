@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.extensions;
 
 import com.github.mizosoft.methanol.internal.flow.ForwardingSubscriber;
@@ -37,26 +36,24 @@ import java.util.function.Function;
  * @param <T> the body type
  * @param <S> the subscriber's type
  */
-public final class AsyncSubscriberAdapter<T, S extends Subscriber<? super List<ByteBuffer>>>
-    extends ForwardingSubscriber<List<ByteBuffer>>
-    implements BodySubscriber<T> {
+public final class AsyncSubscriberAdapter<T, S extends Subscriber<? super List<ByteBuffer>>> extends ForwardingSubscriber<List<ByteBuffer>> implements BodySubscriber<T> {
 
-  private final S downstream;
-  private final Function<? super S, ? extends CompletionStage<T>> asyncFinisher;
+    private final S downstream;
 
-  public AsyncSubscriberAdapter(
-      S downstream, Function<? super S, ? extends CompletionStage<T>> asyncFinisher) {
-    this.downstream = downstream;
-    this.asyncFinisher = asyncFinisher;
-  }
+    private final Function<? super S, ? extends CompletionStage<T>> asyncFinisher;
 
-  @Override
-  protected Subscriber<? super List<ByteBuffer>> delegate() {
-    return downstream;
-  }
+    public AsyncSubscriberAdapter(S downstream, Function<? super S, ? extends CompletionStage<T>> asyncFinisher) {
+        this.downstream = downstream;
+        this.asyncFinisher = asyncFinisher;
+    }
 
-  @Override
-  public CompletionStage<T> getBody() {
-    return asyncFinisher.apply(downstream);
-  }
+    @Override
+    protected Subscriber<? super List<ByteBuffer>> delegate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public CompletionStage<T> getBody() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

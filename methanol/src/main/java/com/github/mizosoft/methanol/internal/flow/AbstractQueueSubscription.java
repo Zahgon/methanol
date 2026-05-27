@@ -19,11 +19,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.flow;
 
 import static java.util.Objects.requireNonNull;
-
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Executor;
@@ -35,66 +33,63 @@ import org.checkerframework.checker.nullness.qual.Nullable;
  * is observed.
  */
 public class AbstractQueueSubscription<T> extends AbstractPollableSubscription<T> {
-  private static final Object DEFAULT_SENTINEL = new Object();
 
-  private final Queue<T> queue;
+    private static final Object DEFAULT_SENTINEL = new Object();
 
-  /** A value that indicates no more items are to be expected. */
-  private final T sentinel;
+    private final Queue<T> queue;
 
-  private boolean complete;
+    /**
+     * A value that indicates no more items are to be expected.
+     */
+    private final T sentinel;
 
-  protected AbstractQueueSubscription(Subscriber<? super T> downstream, Executor executor) {
-    this(downstream, executor, new ConcurrentLinkedQueue<>());
-  }
+    private boolean complete;
 
-  @SuppressWarnings("unchecked")
-  protected AbstractQueueSubscription(
-      Subscriber<? super T> downstream, Executor executor, Queue<T> queue) {
-    this(downstream, executor, queue, (T) DEFAULT_SENTINEL); // A benign abuse of Java's generics.
-  }
+    protected AbstractQueueSubscription(Subscriber<? super T> downstream, Executor executor) {
+        this(downstream, executor, new ConcurrentLinkedQueue<>());
+    }
 
-  protected AbstractQueueSubscription(
-      Subscriber<? super T> downstream, Executor executor, Queue<T> queue, T sentinel) {
-    super(downstream, executor);
-    this.queue = requireNonNull(queue);
-    this.sentinel = requireNonNull(sentinel);
-  }
+    @SuppressWarnings("unchecked")
+    protected AbstractQueueSubscription(Subscriber<? super T> downstream, Executor executor, Queue<T> queue) {
+        // A benign abuse of Java's generics.
+        this(downstream, executor, queue, (T) DEFAULT_SENTINEL);
+    }
 
-  protected void submit(T item) {
-    queue.add(item);
-    fireOrKeepAliveOnNext();
-  }
+    protected AbstractQueueSubscription(Subscriber<? super T> downstream, Executor executor, Queue<T> queue, T sentinel) {
+        super(downstream, executor);
+        this.queue = requireNonNull(queue);
+        this.sentinel = requireNonNull(sentinel);
+    }
 
-  protected void submitSilently(T item) {
-    queue.add(item);
-  }
+    protected void submit(T item) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  protected void submitAndComplete(T lastItem) {
-    queue.add(lastItem);
-    queue.add(sentinel);
-    fireOrKeepAlive();
-  }
+    protected void submitSilently(T item) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected @Nullable T poll() {
-    var next = queue.poll();
-    complete |= next == sentinel;
-    return complete ? null : next;
-  }
+    protected void submitAndComplete(T lastItem) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected boolean isComplete() {
-    return complete || (complete = (queue.peek() == sentinel));
-  }
+    @Override
+    @Nullable
+    protected T poll() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected void abort(boolean flowInterrupted) {
-    queue.clear();
-  }
+    @Override
+    protected boolean isComplete() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  protected void complete() {
-    queue.add(sentinel);
-    fireOrKeepAlive();
-  }
+    @Override
+    protected void abort(boolean flowInterrupted) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected void complete() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

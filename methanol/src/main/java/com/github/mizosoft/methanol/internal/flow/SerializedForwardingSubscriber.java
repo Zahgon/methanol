@@ -19,58 +19,42 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.flow;
 
 import static java.util.Objects.requireNonNull;
-
 import com.github.mizosoft.methanol.internal.concurrent.SerialExecutor;
 import java.util.concurrent.Flow.Subscription;
 
-/** A forwarding subscriber that ensures the delegate isn't called concurrently. */
+/**
+ * A forwarding subscriber that ensures the delegate isn't called concurrently.
+ */
 public abstract class SerializedForwardingSubscriber<T> extends ForwardingSubscriber<T> {
-  private final SerialExecutor serialExecutor = new SerialExecutor(FlowSupport.SYNC_EXECUTOR);
-  private boolean done; // Visibility piggybacks on SerialExecutor's synchronization.
 
-  protected SerializedForwardingSubscriber() {}
+    private final SerialExecutor serialExecutor = new SerialExecutor(FlowSupport.SYNC_EXECUTOR);
 
-  @Override
-  public void onSubscribe(Subscription subscription) {
-    requireNonNull(subscription);
-    serialExecutor.execute(() -> super.onSubscribe(subscription));
-  }
+    // Visibility piggybacks on SerialExecutor's synchronization.
+    private boolean done;
 
-  @Override
-  public void onNext(T item) {
-    requireNonNull(item);
-    serialExecutor.execute(
-        () -> {
-          if (!done) {
-            super.onNext(item);
-          }
-        });
-  }
+    protected SerializedForwardingSubscriber() {
+    }
 
-  @Override
-  public void onError(Throwable throwable) {
-    requireNonNull(throwable);
-    serialExecutor.execute(
-        () -> {
-          if (!done) {
-            done = true;
-            super.onError(throwable);
-          }
-        });
-  }
+    @Override
+    public void onSubscribe(Subscription subscription) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void onComplete() {
-    serialExecutor.execute(
-        () -> {
-          if (!done) {
-            done = true;
-            super.onComplete();
-          }
-        });
-  }
+    @Override
+    public void onNext(T item) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void onError(Throwable throwable) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void onComplete() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

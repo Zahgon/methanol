@@ -19,20 +19,18 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.cache;
 
 import static java.util.Objects.requireNonNull;
-
 import com.github.mizosoft.methanol.StorageExtension;
 import java.util.concurrent.Executor;
 
 @FunctionalInterface
 public interface InternalStorageExtension extends StorageExtension {
-  Store createStore(Executor executor, int appVersion);
 
-  static InternalStorageExtension singleton(Store store) {
-    requireNonNull(store);
-    return (__, ___) -> store;
-  }
+    Store createStore(Executor executor, int appVersion);
+
+    static InternalStorageExtension singleton(Store store) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

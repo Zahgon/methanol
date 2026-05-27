@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.cache;
 
 import com.github.mizosoft.methanol.ResponseBuilder;
@@ -32,52 +31,40 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.Flow.Publisher;
 import java.util.function.Consumer;
 
-/** A {@code RawResponse} that came from the network and may be written to cache. */
+/**
+ * A {@code RawResponse} that came from the network and may be written to cache.
+ */
 public final class NetworkResponse extends PublisherResponse {
-  private final boolean isCacheUpdating;
 
-  private NetworkResponse(
-      TrackedResponse<?> response, Publisher<List<ByteBuffer>> publisher, boolean isCacheUpdating) {
-    super(response, publisher);
-    this.isCacheUpdating = isCacheUpdating;
-  }
+    private final boolean isCacheUpdating;
 
-  public NetworkResponse writingWith(
-      Editor editor,
-      Executor executor,
-      CacheWritingPublisher.Listener writeListener,
-      boolean synchronizeWrites) {
-    return new NetworkResponse(
-        response,
-        new CacheWritingPublisher(
-            publisher,
-            editor,
-            CacheResponseMetadata.from(response).encode(),
-            executor,
-            writeListener,
-            synchronizeWrites),
-        true);
-  }
+    private NetworkResponse(TrackedResponse<?> response, Publisher<List<ByteBuffer>> publisher, boolean isCacheUpdating) {
+        super(response, publisher);
+        this.isCacheUpdating = isCacheUpdating;
+    }
 
-  /** Discards the response body in background. */
-  @SuppressWarnings("FutureReturnValueIgnored")
-  public void discard(Executor executor) {
-    handleAsync(BodyHandlers.discarding(), executor);
-  }
+    public NetworkResponse writingWith(Editor editor, Executor executor, CacheWritingPublisher.Listener writeListener, boolean synchronizeWrites) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public boolean isCacheUpdating() {
-    return isCacheUpdating;
-  }
+    /**
+     * Discards the response body in background.
+     */
+    @SuppressWarnings("FutureReturnValueIgnored")
+    public void discard(Executor executor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public NetworkResponse with(Consumer<ResponseBuilder<?>> mutator) {
-    return new NetworkResponse(
-        ResponseBuilder.from(response).apply(mutator).buildTrackedResponse(),
-        publisher,
-        isCacheUpdating);
-  }
+    public boolean isCacheUpdating() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static NetworkResponse of(TrackedResponse<Publisher<List<ByteBuffer>>> response) {
-    return new NetworkResponse(response, response.body(), false);
-  }
+    @Override
+    public NetworkResponse with(Consumer<ResponseBuilder<?>> mutator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static NetworkResponse of(TrackedResponse<Publisher<List<ByteBuffer>>> response) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

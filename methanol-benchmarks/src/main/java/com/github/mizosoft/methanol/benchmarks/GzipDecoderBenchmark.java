@@ -19,12 +19,10 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.benchmarks;
 
 import static com.github.mizosoft.methanol.benchmarks.BenchmarkUtils.gzip;
 import static com.github.mizosoft.methanol.testing.TestUtils.load;
-
 import com.github.mizosoft.methanol.MoreBodyHandlers;
 import java.io.IOException;
 import java.io.InputStream;
@@ -63,62 +61,35 @@ import org.openjdk.jmh.runner.options.OptionsBuilder;
 @OutputTimeUnit(TimeUnit.SECONDS)
 @BenchmarkMode(Mode.Throughput)
 public class GzipDecoderBenchmark extends ClientServerLifecycle {
-  @Benchmark
-  public byte[] readBytesGZIPInputStream() throws Exception {
-    return client
-        .sendAsync(
-            defaultGet,
-            info ->
-                BodySubscribers.mapping(
-                    BodySubscribers.ofInputStream(), GzipDecoderBenchmark::wrapGzipped))
-        .thenApplyAsync(res -> res.body().get(), client.executor().orElse(null))
-        .join()
-        .readAllBytes();
-  }
 
-  @Benchmark
-  public byte[] readBytesGzipDecoder() throws Exception {
-    return client
-        .sendAsync(defaultGet, MoreBodyHandlers.decoding(BodyHandlers.ofInputStream()))
-        .thenApply(HttpResponse::body)
-        .join()
-        .readAllBytes();
-  }
+    @Benchmark
+    public byte[] readBytesGZIPInputStream() throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void configureServer(MockWebServer server) {
-    byte[] data = load(GzipDecoderBenchmark.class, "/payload/alice29.txt");
-    var body = new Buffer().write(gzip(data));
-    server.setDispatcher(
-        new Dispatcher() {
-          @NotNull
-          @Override
-          public MockResponse dispatch(@NotNull RecordedRequest recordedRequest) {
-            return new MockResponse.Builder()
-                .addHeader("Content-Encoding", "gzip")
-                .body(body.clone())
-                .build();
-          }
-        });
-  }
+    @Benchmark
+    public byte[] readBytesGzipDecoder() throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // use supplier due to deadlock in pre JDK13 when mapper blocks on input (GZIPInputStream::new
-  // does)
-  private static Supplier<InputStream> wrapGzipped(InputStream in) {
-    return () -> {
-      try {
-        return new GZIPInputStream(in);
-      } catch (IOException ioe) {
-        throw new UncheckedIOException(ioe);
-      }
-    };
-  }
+    @Override
+    public void configureServer(MockWebServer server) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static void main(String[] args) throws RunnerException {
-    var builder =
-        new OptionsBuilder()
-            .include(GzipDecoderBenchmark.class.getSimpleName())
-            .shouldFailOnError(true);
-    new Runner(builder.build()).run();
-  }
+    // use supplier due to deadlock in pre JDK13 when mapper blocks on input (GZIPInputStream::new
+    // does)
+    private static Supplier<InputStream> wrapGzipped(InputStream in) {
+        return () -> {
+            try {
+                return new GZIPInputStream(in);
+            } catch (IOException ioe) {
+                throw new UncheckedIOException(ioe);
+            }
+        };
+    }
+
+    public static void main(String[] args) throws RunnerException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

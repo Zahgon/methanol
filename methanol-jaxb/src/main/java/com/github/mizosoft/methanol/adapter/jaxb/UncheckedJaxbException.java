@@ -19,33 +19,36 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.adapter.jaxb;
 
 import static com.github.mizosoft.methanol.internal.Validate.castNonNull;
-
 import java.io.IOException;
 import java.io.InvalidObjectException;
 import java.io.ObjectInputStream;
 import javax.xml.bind.JAXBException;
 
-/** Unchecked wrapper over a {@link JAXBException}. */
+/**
+ * Unchecked wrapper over a {@link JAXBException}.
+ */
 public class UncheckedJaxbException extends RuntimeException {
-  /** Creates a new {@code UncheckedJaxbException} with the given cause. */
-  public UncheckedJaxbException(JAXBException cause) {
-    super(cause);
-  }
 
-  @Override
-  @SuppressWarnings("UnsynchronizedOverridesSynchronized")
-  public JAXBException getCause() {
-    return (JAXBException) castNonNull(super.getCause());
-  }
+    /**
+     * Creates a new {@code UncheckedJaxbException} with the given cause.
+     */
+    public UncheckedJaxbException(JAXBException cause) {
+        super(cause);
+    }
 
-  private void readObject(ObjectInputStream s) throws IOException, ClassNotFoundException {
-    s.defaultReadObject();
-    var cause = super.getCause();
-    if (!(cause instanceof JAXBException))
-      throw new InvalidObjectException("Cause must be a JAXBException");
-  }
+    @Override
+    @SuppressWarnings("UnsynchronizedOverridesSynchronized")
+    public JAXBException getCause() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private void readObject(ObjectInputStream s) throws IOException, ClassNotFoundException {
+        s.defaultReadObject();
+        var cause = super.getCause();
+        if (!(cause instanceof JAXBException))
+            throw new InvalidObjectException("Cause must be a JAXBException");
+    }
 }

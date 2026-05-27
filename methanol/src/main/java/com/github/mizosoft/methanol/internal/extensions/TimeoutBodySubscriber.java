@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.extensions;
 
 import com.github.mizosoft.methanol.HttpReadTimeoutException;
@@ -31,20 +30,19 @@ import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CompletionStage;
 
-public final class TimeoutBodySubscriber<T>
-    extends TimeoutSubscriber<List<ByteBuffer>, BodySubscriber<T>> implements BodySubscriber<T> {
-  public TimeoutBodySubscriber(BodySubscriber<T> downstream, Duration timeout, Delayer delayer) {
-    super(downstream, timeout, delayer);
-  }
+public final class TimeoutBodySubscriber<T> extends TimeoutSubscriber<List<ByteBuffer>, BodySubscriber<T>> implements BodySubscriber<T> {
 
-  @Override
-  protected Throwable timeoutError(long index, Duration timeout) {
-    return new HttpReadTimeoutException(
-        String.format("read [%d] timed out after %d ms", index, timeout.toMillis()));
-  }
+    public TimeoutBodySubscriber(BodySubscriber<T> downstream, Duration timeout, Delayer delayer) {
+        super(downstream, timeout, delayer);
+    }
 
-  @Override
-  public CompletionStage<T> getBody() {
-    return delegate().getBody();
-  }
+    @Override
+    protected Throwable timeoutError(long index, Duration timeout) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public CompletionStage<T> getBody() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -19,26 +19,30 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.decoder;
 
 import com.github.mizosoft.methanol.decoder.AsyncDecoder;
 import com.github.mizosoft.methanol.internal.annotations.DefaultProvider;
 
-/** {@code BodyDecoder.Factory} for "gzip". */
+/**
+ * {@code BodyDecoder.Factory} for "gzip".
+ */
 @DefaultProvider
 public final class GzipBodyDecoderFactory extends AsyncBodyDecoderFactory {
 
-  /** Creates a new {@code GzipBodyDecoderFactory}. Meant to be called by {@code ServiceLoader}. */
-  public GzipBodyDecoderFactory() {}
+    /**
+     * Creates a new {@code GzipBodyDecoderFactory}. Meant to be called by {@code ServiceLoader}.
+     */
+    public GzipBodyDecoderFactory() {
+    }
 
-  @Override
-  public String encoding() {
-    return GzipDecoder.ENCODING;
-  }
+    @Override
+    public String encoding() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  AsyncDecoder newDecoder() {
-    return new GzipDecoder();
-  }
+    @Override
+    AsyncDecoder newDecoder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

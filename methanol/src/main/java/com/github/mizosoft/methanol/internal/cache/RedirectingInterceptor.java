@@ -19,13 +19,11 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.cache;
 
 import static java.net.HttpURLConnection.HTTP_NOT_MODIFIED;
 import static java.net.HttpURLConnection.HTTP_SEE_OTHER;
 import static java.util.Objects.requireNonNull;
-
 import com.github.mizosoft.methanol.HttpStatus;
 import com.github.mizosoft.methanol.Methanol.Interceptor;
 import com.github.mizosoft.methanol.MutableRequest;
@@ -62,181 +60,135 @@ import org.checkerframework.checker.nullness.qual.Nullable;
  * <p>For best compatibility, the interceptor follows HttpClient's redirecting behaviour.
  */
 public final class RedirectingInterceptor implements Interceptor {
-  private static final int DEFAULT_MAX_REDIRECTS = 5;
-  private static final int MAX_REDIRECTS =
-      Integer.getInteger("jdk.httpclient.redirects.retrylimit", DEFAULT_MAX_REDIRECTS);
 
-  private static final Logger logger = System.getLogger(Handlers.class.getName());
+    private static final int DEFAULT_MAX_REDIRECTS = 5;
 
-  private final Redirect policy;
+    private static final int MAX_REDIRECTS = Integer.getInteger("jdk.httpclient.redirects.retrylimit", DEFAULT_MAX_REDIRECTS);
 
-  /** The executor used for invoking the response handler. */
-  private final Executor handlerExecutor;
+    private static final Logger logger = System.getLogger(Handlers.class.getName());
 
-  public RedirectingInterceptor(Redirect policy, Executor handlerExecutor) {
-    this.policy = requireNonNull(policy);
-    this.handlerExecutor = requireNonNull(handlerExecutor);
-  }
+    private final Redirect policy;
 
-  @Override
-  public <T> HttpResponse<T> intercept(HttpRequest request, Chain<T> chain)
-      throws IOException, InterruptedException {
-    return policy == Redirect.NEVER
-        ? chain.forward(request)
-        : Utils.get(exchange(request, chain, false));
-  }
+    /**
+     * The executor used for invoking the response handler.
+     */
+    private final Executor handlerExecutor;
 
-  @Override
-  public <T> CompletableFuture<HttpResponse<T>> interceptAsync(
-      HttpRequest request, Chain<T> chain) {
-    return policy == Redirect.NEVER ? chain.forwardAsync(request) : exchange(request, chain, true);
-  }
-
-  private <T> CompletableFuture<HttpResponse<T>> exchange(
-      HttpRequest request, Chain<T> chain, boolean async) {
-    var publisherChain = Handlers.toPublisherChain(chain, handlerExecutor);
-    return new Exchange(
-            request,
-            async ? ChainAdapter.async(publisherChain) : ChainAdapter.syncOnCaller(publisherChain))
-        .exchange()
-        .thenCompose(
-            response ->
-                Handlers.handleAsync(
-                    response,
-                    chain.bodyHandler(),
-                    async ? handlerExecutor : FlowSupport.SYNC_EXECUTOR));
-  }
-
-  private final class Exchange {
-    private final AtomicInteger redirectCount = new AtomicInteger();
-    private final HttpRequest request;
-    private final ChainAdapter chainAdapter;
-
-    Exchange(HttpRequest request, ChainAdapter chainAdapter) {
-      this.request = request;
-      this.chainAdapter = chainAdapter;
+    public RedirectingInterceptor(Redirect policy, Executor handlerExecutor) {
+        this.policy = requireNonNull(policy);
+        this.handlerExecutor = requireNonNull(handlerExecutor);
     }
 
-    CompletableFuture<HttpResponse<Publisher<List<ByteBuffer>>>> exchange() {
-      return chainAdapter.forward(request).thenCompose(this::exchange);
+    @Override
+    public <T> HttpResponse<T> intercept(HttpRequest request, Chain<T> chain) throws IOException, InterruptedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @SuppressWarnings("FutureReturnValueIgnored")
-    CompletableFuture<HttpResponse<Publisher<List<ByteBuffer>>>> exchange(
-        HttpResponse<Publisher<List<ByteBuffer>>> response) {
-      HttpRequest redirectRequest;
-      if ((redirectRequest = createRedirectRequest(response)) == null
-          || redirectCount.incrementAndGet() >= MAX_REDIRECTS) {
-        // Reached destination or exceeded allowed retries.
-        return CompletableFuture.completedFuture(response);
-      }
-
-      // Properly release the redirecting response body.
-      Handlers.handleAsync(response, BodyHandlers.discarding(), handlerExecutor)
-          .whenComplete(
-              (__, ex) -> {
-                if (ex != null) {
-                  logger.log(
-                      Logger.Level.WARNING, "Exception while releasing redirecting response", ex);
-                }
-              });
-
-      // Follow redirection.
-      return chainAdapter
-          .forward(redirectRequest)
-          .thenCompose(
-              redirectResponse ->
-                  exchange(
-                      ResponseBuilder.from(redirectResponse)
-                          .previousResponse(ResponseBuilder.from(response).dropBody().build())
-                          .build()));
+    @Override
+    public <T> CompletableFuture<HttpResponse<T>> interceptAsync(HttpRequest request, Chain<T> chain) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private @Nullable HttpRequest createRedirectRequest(HttpResponse<?> response) {
-      if (policy == Redirect.NEVER) {
-        return null;
-      }
+    private <T> CompletableFuture<HttpResponse<T>> exchange(HttpRequest request, Chain<T> chain, boolean async) {
+        var publisherChain = Handlers.toPublisherChain(chain, handlerExecutor);
+        return new Exchange(request, async ? ChainAdapter.async(publisherChain) : ChainAdapter.syncOnCaller(publisherChain)).exchange().thenCompose(response -> Handlers.handleAsync(response, chain.bodyHandler(), async ? handlerExecutor : FlowSupport.SYNC_EXECUTOR));
+    }
 
-      int statusCode = response.statusCode();
-      if (isRedirecting(statusCode) && statusCode != HTTP_NOT_MODIFIED) {
-        var redirectUri = redirectUri(response.headers());
-        var redirectMethod = redirectMethod(response.statusCode());
-        if (canRedirectTo(redirectUri)) {
-          boolean retainBody =
-              statusCode != HTTP_SEE_OTHER && request.method().equalsIgnoreCase(redirectMethod);
-          return MutableRequest.copyOf(request)
-              .uri(redirectUri)
-              .method(
-                  redirectMethod,
-                  request
-                      .bodyPublisher()
-                      .filter(__ -> retainBody)
-                      .orElseGet(BodyPublishers::noBody));
+    private final class Exchange {
+
+        private final AtomicInteger redirectCount = new AtomicInteger();
+
+        private final HttpRequest request;
+
+        private final ChainAdapter chainAdapter;
+
+        Exchange(HttpRequest request, ChainAdapter chainAdapter) {
+            this.request = request;
+            this.chainAdapter = chainAdapter;
         }
-      }
-      return null;
-    }
 
-    private URI redirectUri(HttpHeaders responseHeaders) {
-      return responseHeaders
-          .firstValue("Location")
-          .map(request.uri()::resolve)
-          .orElseThrow(() -> new UncheckedIOException(new IOException("Invalid redirection")));
-    }
+        CompletableFuture<HttpResponse<Publisher<List<ByteBuffer>>>> exchange() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    // jdk.internal.net.http.RedirectFilter.redirectedMethod
-    private String redirectMethod(int statusCode) {
-      var originalMethod = request.method();
-      switch (statusCode) {
-        case 301:
-        case 302:
-          return originalMethod.equalsIgnoreCase("POST") ? "GET" : originalMethod;
-        case 303:
-          return "GET";
-        case 307:
-        case 308:
-        default:
-          return originalMethod;
-      }
-    }
+        @SuppressWarnings("FutureReturnValueIgnored")
+        CompletableFuture<HttpResponse<Publisher<List<ByteBuffer>>>> exchange(HttpResponse<Publisher<List<ByteBuffer>>> response) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    // jdk.internal.net.http.RedirectFilter.canRedirect
-    private boolean canRedirectTo(URI redirectUri) {
-      var oldScheme = request.uri().getScheme();
-      var newScheme = redirectUri.getScheme();
-      switch (policy) {
-        case ALWAYS:
-          return true;
-        case NEVER:
-          return false;
-        case NORMAL:
-          return newScheme.equalsIgnoreCase(oldScheme) || newScheme.equalsIgnoreCase("https");
-        default:
-          throw new AssertionError("Unexpected policy: " + policy);
-      }
-    }
+        @Nullable
+        private HttpRequest createRedirectRequest(HttpResponse<?> response) {
+            if (policy == Redirect.NEVER) {
+                return null;
+            }
+            int statusCode = response.statusCode();
+            if (isRedirecting(statusCode) && statusCode != HTTP_NOT_MODIFIED) {
+                var redirectUri = redirectUri(response.headers());
+                var redirectMethod = redirectMethod(response.statusCode());
+                if (canRedirectTo(redirectUri)) {
+                    boolean retainBody = statusCode != HTTP_SEE_OTHER && request.method().equalsIgnoreCase(redirectMethod);
+                    return MutableRequest.copyOf(request).uri(redirectUri).method(redirectMethod, request.bodyPublisher().filter(__ -> retainBody).orElseGet(BodyPublishers::noBody));
+                }
+            }
+            return null;
+        }
 
-    // jdk.internal.net.http.RedirectFilter.isRedirecting
-    private boolean isRedirecting(int statusCode) {
-      // 309-399 Unassigned => don't follow
-      if (!HttpStatus.isRedirection(statusCode) || statusCode > 308) {
-        return false;
-      }
+        private URI redirectUri(HttpHeaders responseHeaders) {
+            return responseHeaders.firstValue("Location").map(request.uri()::resolve).orElseThrow(() -> new UncheckedIOException(new IOException("Invalid redirection")));
+        }
 
-      switch (statusCode) {
-        // 300: MultipleChoice => don't follow
-        // 304: Not Modified => don't follow
-        // 305: Proxy Redirect => don't follow.
-        // 306: Unused => don't follow
-        case 300:
-        case 304:
-        case 305:
-        case 306:
-          return false;
-        // 301, 302, 303, 307, 308: OK to follow.
-        default:
-          return true;
-      }
+        // jdk.internal.net.http.RedirectFilter.redirectedMethod
+        private String redirectMethod(int statusCode) {
+            var originalMethod = request.method();
+            switch(statusCode) {
+                case 301:
+                case 302:
+                    return originalMethod.equalsIgnoreCase("POST") ? "GET" : originalMethod;
+                case 303:
+                    return "GET";
+                case 307:
+                case 308:
+                default:
+                    return originalMethod;
+            }
+        }
+
+        // jdk.internal.net.http.RedirectFilter.canRedirect
+        private boolean canRedirectTo(URI redirectUri) {
+            var oldScheme = request.uri().getScheme();
+            var newScheme = redirectUri.getScheme();
+            switch(policy) {
+                case ALWAYS:
+                    return true;
+                case NEVER:
+                    return false;
+                case NORMAL:
+                    return newScheme.equalsIgnoreCase(oldScheme) || newScheme.equalsIgnoreCase("https");
+                default:
+                    throw new AssertionError("Unexpected policy: " + policy);
+            }
+        }
+
+        // jdk.internal.net.http.RedirectFilter.isRedirecting
+        private boolean isRedirecting(int statusCode) {
+            // 309-399 Unassigned => don't follow
+            if (!HttpStatus.isRedirection(statusCode) || statusCode > 308) {
+                return false;
+            }
+            switch(statusCode) {
+                // 300: MultipleChoice => don't follow
+                // 304: Not Modified => don't follow
+                // 305: Proxy Redirect => don't follow.
+                // 306: Unused => don't follow
+                case 300:
+                case 304:
+                case 305:
+                case 306:
+                    return false;
+                // 301, 302, 303, 307, 308: OK to follow.
+                default:
+                    return true;
+            }
+        }
     }
-  }
 }

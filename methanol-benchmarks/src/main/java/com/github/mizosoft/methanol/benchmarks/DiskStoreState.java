@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.benchmarks;
 
 import com.github.mizosoft.methanol.internal.cache.Store;
@@ -35,78 +34,58 @@ import org.openjdk.jmh.annotations.TearDown;
 
 @State(Scope.Benchmark)
 public class DiskStoreState {
-  static final int METADATA_SIZE = 256;
-  static final int DATA_SIZE = 4 * 1024;
-  static final int ENTRY_SIZE = METADATA_SIZE + DATA_SIZE;
 
-  StoreContext context;
-  Store store;
+    static final int METADATA_SIZE = 256;
 
-  void setupStore(long maxSize) throws Exception {
-    context =
-        StoreContext.of(
-            new DiskStoreConfig(
-                maxSize, 1, FileSystemType.SYSTEM, Execution.ASYNC, 1, false, false, false));
-    store = context.createAndRegisterStore();
-  }
+    static final int DATA_SIZE = 4 * 1024;
 
-  @TearDown
-  public void tearDown() throws Exception {
-    context.close();
-  }
+    static final int ENTRY_SIZE = METADATA_SIZE + DATA_SIZE;
 
-  ByteBuffer read(String key, ReadDst dst) throws Exception {
-    try (var viewer = store.view(key).orElseThrow()) {
-      int read;
-      if ((read = viewer.newReader().read(dst.buffer.clear())) != DATA_SIZE) {
-        throw new AssertionError(read);
-      }
-      return dst.buffer.flip();
-    }
-  }
+    StoreContext context;
 
-  void write(String key, WriteSrc src) throws Exception {
-    try (var editor = store.edit(key).orElseThrow()) {
-      int written;
-      if ((written = editor.writer().write(src.data())) != DATA_SIZE) {
-        throw new AssertionError(written);
-      }
-      editor.commit(src.metadata());
-    }
-  }
+    Store store;
 
-  @State(Scope.Thread)
-  public static class ReadDst {
-    final ByteBuffer buffer = ByteBuffer.allocate(DATA_SIZE);
-  }
-
-  @State(Scope.Benchmark)
-  public static class WriteSrc {
-    private final ByteBuffer metadata = ByteBuffer.allocate(METADATA_SIZE);
-    private final ByteBuffer data = ByteBuffer.allocate(DATA_SIZE);
-
-    @Setup
-    public void setUp() {
-      var content = "abc";
-
-      int i = 0;
-      while (metadata.hasRemaining()) {
-        metadata.put((byte) content.charAt(i++ % content.length()));
-      }
-      metadata.flip();
-
-      while (data.hasRemaining()) {
-        data.put((byte) content.charAt(i++ % content.length()));
-      }
-      data.flip();
+    void setupStore(long maxSize) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    ByteBuffer data() {
-      return data.duplicate();
+    @TearDown
+    public void tearDown() throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    ByteBuffer metadata() {
-      return metadata.duplicate();
+    ByteBuffer read(String key, ReadDst dst) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    void write(String key, WriteSrc src) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @State(Scope.Thread)
+    public static class ReadDst {
+
+        final ByteBuffer buffer = ByteBuffer.allocate(DATA_SIZE);
+    }
+
+    @State(Scope.Benchmark)
+    public static class WriteSrc {
+
+        private final ByteBuffer metadata = ByteBuffer.allocate(METADATA_SIZE);
+
+        private final ByteBuffer data = ByteBuffer.allocate(DATA_SIZE);
+
+        @Setup
+        public void setUp() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        ByteBuffer data() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        ByteBuffer metadata() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

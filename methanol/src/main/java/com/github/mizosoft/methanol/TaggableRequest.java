@@ -19,11 +19,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol;
 
 import static java.util.Objects.requireNonNull;
-
 import com.github.mizosoft.methanol.BodyAdapter.Hints;
 import com.github.mizosoft.methanol.Methanol.Interceptor;
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
@@ -44,135 +42,149 @@ import java.util.Optional;
  * values to {@link BodyAdapter adapters} rather than interceptors or listeners.
  */
 public abstract class TaggableRequest extends HttpRequest {
-  TaggableRequest() {}
 
-  /** Returns the tag associated with the given type if present. */
-  public <T> Optional<T> tag(Class<T> type) {
-    return tag(TypeRef.of(type));
-  }
+    TaggableRequest() {
+    }
 
-  /** Returns the tag associated with the given type if present. */
-  @SuppressWarnings("unchecked")
-  public <T> Optional<T> tag(TypeRef<T> typeRef) {
-    return Optional.ofNullable((T) tags().get(requireNonNull(typeRef)));
-  }
+    /**
+     * Returns the tag associated with the given type if present.
+     */
+    public <T> Optional<T> tag(Class<T> type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Returns this request's {@link Hints}. */
-  public abstract Hints hints();
+    /**
+     * Returns the tag associated with the given type if present.
+     */
+    @SuppressWarnings("unchecked")
+    public <T> Optional<T> tag(TypeRef<T> typeRef) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  abstract Map<TypeRef<?>, Object> tags();
+    /**
+     * Returns this request's {@link Hints}.
+     */
+    public abstract Hints hints();
 
-  static Hints hintsOf(HttpRequest request) {
-    return request instanceof TaggableRequest ? ((TaggableRequest) request).hints() : Hints.empty();
-  }
+    abstract Map<TypeRef<?>, Object> tags();
 
-  /**
-   * Returns either the given request if it's a {@code TaggableRequest} or a new {@code
-   * TaggableRequest} copy with no tags otherwise.
-   */
-  public static TaggableRequest from(HttpRequest request) {
-    return request instanceof TaggableRequest
-        ? (TaggableRequest) request
-        : MutableRequest.copyOf(request).toImmutableRequest();
-  }
+    static Hints hintsOf(HttpRequest request) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the tag associated with the given type if the given request is a {@code
-   * TaggableRequest} and it has a tag with the given type, otherwise returns an empty {@code
-   * Optional}.
-   */
-  public static <T> Optional<T> tagOf(HttpRequest request, Class<T> type) {
-    return request instanceof TaggableRequest
-        ? ((TaggableRequest) request).tag(type)
-        : Optional.empty();
-  }
+    /**
+     * Returns either the given request if it's a {@code TaggableRequest} or a new {@code
+     * TaggableRequest} copy with no tags otherwise.
+     */
+    public static TaggableRequest from(HttpRequest request) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the tag associated with the given type if the given request is a {@code
-   * TaggableRequest} and it has a tag with the given type, otherwise returns an empty {@code
-   * Optional}.
-   */
-  public static <T> Optional<T> tagOf(HttpRequest request, TypeRef<T> typeRef) {
-    return request instanceof TaggableRequest
-        ? ((TaggableRequest) request).tag(typeRef)
-        : Optional.empty();
-  }
+    /**
+     * Returns the tag associated with the given type if the given request is a {@code
+     * TaggableRequest} and it has a tag with the given type, otherwise returns an empty {@code
+     * Optional}.
+     */
+    public static <T> Optional<T> tagOf(HttpRequest request, Class<T> type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** An {@code HttpRequest.Builder} that allows attaching tags. */
-  public interface Builder extends HttpRequest.Builder {
+    /**
+     * Returns the tag associated with the given type if the given request is a {@code
+     * TaggableRequest} and it has a tag with the given type, otherwise returns an empty {@code
+     * Optional}.
+     */
+    public static <T> Optional<T> tagOf(HttpRequest request, TypeRef<T> typeRef) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /** Adds a tag mapped to the given object's runtime type. */
-    @CanIgnoreReturnValue
-    Builder tag(Object value);
+    /**
+     * An {@code HttpRequest.Builder} that allows attaching tags.
+     */
+    public interface Builder extends HttpRequest.Builder {
 
-    /** Adds a tag mapped to the given type. */
-    @CanIgnoreReturnValue
-    <T> Builder tag(Class<T> type, T value);
+        /**
+         * Adds a tag mapped to the given object's runtime type.
+         */
+        @CanIgnoreReturnValue
+        Builder tag(Object value);
 
-    /** Adds a tag mapped to the given type. */
-    @CanIgnoreReturnValue
-    <T> Builder tag(TypeRef<T> typeRef, T value);
+        /**
+         * Adds a tag mapped to the given type.
+         */
+        @CanIgnoreReturnValue
+        <T> Builder tag(Class<T> type, T value);
 
-    /** Removes the tag associated with the given type. */
-    @CanIgnoreReturnValue
-    Builder removeTag(Class<?> type);
+        /**
+         * Adds a tag mapped to the given type.
+         */
+        @CanIgnoreReturnValue
+        <T> Builder tag(TypeRef<T> typeRef, T value);
 
-    /** Removes the tag associated with the given type. */
-    @CanIgnoreReturnValue
-    Builder removeTag(TypeRef<?> typeRef);
+        /**
+         * Removes the tag associated with the given type.
+         */
+        @CanIgnoreReturnValue
+        Builder removeTag(Class<?> type);
 
-    @Override
-    @CanIgnoreReturnValue
-    Builder uri(URI uri);
+        /**
+         * Removes the tag associated with the given type.
+         */
+        @CanIgnoreReturnValue
+        Builder removeTag(TypeRef<?> typeRef);
 
-    @Override
-    @CanIgnoreReturnValue
-    Builder expectContinue(boolean enable);
+        @Override
+        @CanIgnoreReturnValue
+        Builder uri(URI uri);
 
-    @Override
-    @CanIgnoreReturnValue
-    Builder version(Version version);
+        @Override
+        @CanIgnoreReturnValue
+        Builder expectContinue(boolean enable);
 
-    @Override
-    @CanIgnoreReturnValue
-    Builder header(String name, String value);
+        @Override
+        @CanIgnoreReturnValue
+        Builder version(Version version);
 
-    @Override
-    @CanIgnoreReturnValue
-    Builder headers(String... headers);
+        @Override
+        @CanIgnoreReturnValue
+        Builder header(String name, String value);
 
-    @Override
-    @CanIgnoreReturnValue
-    Builder timeout(Duration duration);
+        @Override
+        @CanIgnoreReturnValue
+        Builder headers(String... headers);
 
-    @Override
-    @CanIgnoreReturnValue
-    Builder setHeader(String name, String value);
+        @Override
+        @CanIgnoreReturnValue
+        Builder timeout(Duration duration);
 
-    @Override
-    @CanIgnoreReturnValue
-    Builder GET();
+        @Override
+        @CanIgnoreReturnValue
+        Builder setHeader(String name, String value);
 
-    @Override
-    @CanIgnoreReturnValue
-    Builder POST(BodyPublisher bodyPublisher);
+        @Override
+        @CanIgnoreReturnValue
+        Builder GET();
 
-    @Override
-    @CanIgnoreReturnValue
-    Builder PUT(BodyPublisher bodyPublisher);
+        @Override
+        @CanIgnoreReturnValue
+        Builder POST(BodyPublisher bodyPublisher);
 
-    @Override
-    @CanIgnoreReturnValue
-    Builder DELETE();
+        @Override
+        @CanIgnoreReturnValue
+        Builder PUT(BodyPublisher bodyPublisher);
 
-    @Override
-    @CanIgnoreReturnValue
-    Builder method(String method, BodyPublisher bodyPublisher);
+        @Override
+        @CanIgnoreReturnValue
+        Builder DELETE();
 
-    @Override
-    Builder copy();
+        @Override
+        @CanIgnoreReturnValue
+        Builder method(String method, BodyPublisher bodyPublisher);
 
-    @Override
-    TaggableRequest build();
-  }
+        @Override
+        Builder copy();
+
+        @Override
+        TaggableRequest build();
+    }
 }

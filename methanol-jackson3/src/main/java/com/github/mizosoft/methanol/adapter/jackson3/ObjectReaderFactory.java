@@ -19,19 +19,23 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.adapter.jackson3;
 
 import com.github.mizosoft.methanol.TypeRef;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.ObjectReader;
 
-/** A strategy for creating an {@link ObjectReader} for a given type. */
+/**
+ * A strategy for creating an {@link ObjectReader} for a given type.
+ */
 public interface ObjectReaderFactory {
-  /** Uses the given mapper to create an {@link ObjectReader} for the given type. */
-  ObjectReader createReader(ObjectMapper mapper, TypeRef<?> type);
 
-  static ObjectReaderFactory getDefault() {
-    return (mapper, type) -> mapper.readerFor(mapper.constructType(type.type()));
-  }
+    /**
+     * Uses the given mapper to create an {@link ObjectReader} for the given type.
+     */
+    ObjectReader createReader(ObjectMapper mapper, TypeRef<?> type);
+
+    static ObjectReaderFactory getDefault() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

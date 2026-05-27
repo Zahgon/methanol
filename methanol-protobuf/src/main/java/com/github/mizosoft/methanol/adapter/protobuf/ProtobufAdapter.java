@@ -19,11 +19,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.adapter.protobuf;
 
 import static java.util.Objects.requireNonNull;
-
 import com.github.mizosoft.methanol.MediaType;
 import com.github.mizosoft.methanol.TypeRef;
 import com.github.mizosoft.methanol.adapter.AbstractBodyAdapter;
@@ -40,79 +38,52 @@ import java.net.http.HttpResponse.BodySubscribers;
 import java.util.function.Supplier;
 
 abstract class ProtobufAdapter extends AbstractBodyAdapter {
-  ProtobufAdapter() {
-    super(MediaType.APPLICATION_OCTET_STREAM, MediaType.APPLICATION_X_PROTOBUF);
-  }
 
-  @Override
-  public boolean supportsType(TypeRef<?> typeRef) {
-    return typeRef.type() instanceof Class<?>
-        && MessageLite.class.isAssignableFrom(typeRef.rawType());
-  }
-
-  static final class Encoder extends ProtobufAdapter implements BaseEncoder {
-    Encoder() {}
-
-    @Override
-    public <T> BodyPublisher toBody(T value, TypeRef<T> typeRef, Hints hints) {
-      requireSupport(typeRef, hints);
-      var message = (MessageLite) value;
-      return attachMediaType(
-          BodyPublishers.ofByteArray(message.toByteArray()), hints.mediaTypeOrAny());
-    }
-  }
-
-  static final class Decoder extends ProtobufAdapter implements BaseDecoder {
-    private final ExtensionRegistryLite registry;
-
-    Decoder(ExtensionRegistryLite registry) {
-      this.registry = requireNonNull(registry);
+    ProtobufAdapter() {
+        super(MediaType.APPLICATION_OCTET_STREAM, MediaType.APPLICATION_X_PROTOBUF);
     }
 
     @Override
-    public <T> BodySubscriber<T> toObject(TypeRef<T> typeRef, Hints hints) {
-      requireSupport(typeRef, hints);
-      var messageType = typeRef.exactRawType();
-      var builder = builderOf(messageType);
-      return BodySubscribers.mapping(
-          BodySubscribers.ofByteArray(),
-          bytes -> {
+    public boolean supportsType(TypeRef<?> typeRef) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static final class Encoder extends ProtobufAdapter implements BaseEncoder {
+
+        Encoder() {
+        }
+
+        @Override
+        public <T> BodyPublisher toBody(T value, TypeRef<T> typeRef, Hints hints) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    static final class Decoder extends ProtobufAdapter implements BaseDecoder {
+
+        private final ExtensionRegistryLite registry;
+
+        Decoder(ExtensionRegistryLite registry) {
+            this.registry = requireNonNull(registry);
+        }
+
+        @Override
+        public <T> BodySubscriber<T> toObject(TypeRef<T> typeRef, Hints hints) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public <T> BodySubscriber<Supplier<T>> toDeferredObject(TypeRef<T> typeRef, Hints hints) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        private static MessageLite.Builder builderOf(Class<?> messageClass) {
             try {
-              builder.mergeFrom(bytes, registry);
-            } catch (InvalidProtocolBufferException e) {
-              throw new UncheckedIOException(e);
+                var builderFactory = messageClass.getMethod("newBuilder");
+                return (MessageLite.Builder) builderFactory.invoke(null);
+            } catch (NoSuchMethodException | InvocationTargetException | IllegalAccessException e) {
+                throw new UnsupportedOperationException("Couldn't create a builder from message of type: " + messageClass, e instanceof InvocationTargetException ? e.getCause() : e);
             }
-            return messageType.cast(builder.build());
-          });
+        }
     }
-
-    @Override
-    public <T> BodySubscriber<Supplier<T>> toDeferredObject(TypeRef<T> typeRef, Hints hints) {
-      requireSupport(typeRef, hints);
-      var messageType = typeRef.exactRawType();
-      var builder = builderOf(messageType);
-      return BodySubscribers.mapping(
-          BodySubscribers.ofInputStream(),
-          in ->
-              () -> {
-                try {
-                  builder.mergeFrom(in, registry);
-                } catch (IOException e) {
-                  throw new UncheckedIOException(e);
-                }
-                return messageType.cast(builder.build());
-              });
-    }
-
-    private static MessageLite.Builder builderOf(Class<?> messageClass) {
-      try {
-        var builderFactory = messageClass.getMethod("newBuilder");
-        return (MessageLite.Builder) builderFactory.invoke(null);
-      } catch (NoSuchMethodException | InvocationTargetException | IllegalAccessException e) {
-        throw new UnsupportedOperationException(
-            "Couldn't create a builder from message of type: " + messageClass,
-            e instanceof InvocationTargetException ? e.getCause() : e);
-      }
-    }
-  }
 }

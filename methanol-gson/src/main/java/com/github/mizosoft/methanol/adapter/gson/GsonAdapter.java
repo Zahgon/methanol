@@ -19,11 +19,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.adapter.gson;
 
 import static java.util.Objects.requireNonNull;
-
 import com.github.mizosoft.methanol.MediaType;
 import com.github.mizosoft.methanol.MoreBodySubscribers;
 import com.github.mizosoft.methanol.TypeRef;
@@ -37,59 +35,45 @@ import java.net.http.HttpResponse.BodySubscribers;
 import java.util.function.Supplier;
 
 abstract class GsonAdapter extends AbstractBodyAdapter {
-  final Gson gson;
 
-  GsonAdapter(Gson gson) {
-    super(MediaType.APPLICATION_JSON);
-    this.gson = requireNonNull(gson);
-  }
+    final Gson gson;
 
-  @Override
-  public boolean supportsType(TypeRef<?> typeRef) {
-    try {
-      @SuppressWarnings("unused")
-      var unused = gson.getAdapter(TypeToken.get(typeRef.type()));
-      return true;
-    } catch (IllegalArgumentException ignored) {
-      // Gson::getAdapter throws IAE if it can't de/serialize the type.
-      return false;
-    }
-  }
-
-  static final class Encoder extends GsonAdapter implements BaseEncoder {
-    Encoder(Gson gson) {
-      super(gson);
+    GsonAdapter(Gson gson) {
+        super(MediaType.APPLICATION_JSON);
+        this.gson = requireNonNull(gson);
     }
 
     @Override
-    public <T> BodyPublisher toBody(T value, TypeRef<T> typeRef, Hints hints) {
-      requireSupport(typeRef, hints);
-      return attachMediaType(
-          BodyPublishers.ofString(
-              gson.toJson(value, typeRef.type()), hints.mediaTypeOrAny().charsetOrUtf8()),
-          hints.mediaTypeOrAny());
-    }
-  }
-
-  static final class Decoder extends GsonAdapter implements BaseDecoder {
-    Decoder(Gson gson) {
-      super(gson);
+    public boolean supportsType(TypeRef<?> typeRef) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @Override
-    public <T> BodySubscriber<T> toObject(TypeRef<T> typeRef, Hints hints) {
-      requireSupport(typeRef, hints);
-      return BodySubscribers.mapping(
-          BodySubscribers.ofString(hints.mediaTypeOrAny().charsetOrUtf8()),
-          json -> gson.fromJson(json, typeRef.type()));
+    static final class Encoder extends GsonAdapter implements BaseEncoder {
+
+        Encoder(Gson gson) {
+            super(gson);
+        }
+
+        @Override
+        public <T> BodyPublisher toBody(T value, TypeRef<T> typeRef, Hints hints) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    @Override
-    public <T> BodySubscriber<Supplier<T>> toDeferredObject(TypeRef<T> typeRef, Hints hints) {
-      requireSupport(typeRef, hints);
-      return BodySubscribers.mapping(
-          MoreBodySubscribers.ofReader(hints.mediaTypeOrAny().charsetOrUtf8()),
-          reader -> () -> gson.fromJson(reader, typeRef.type()));
+    static final class Decoder extends GsonAdapter implements BaseDecoder {
+
+        Decoder(Gson gson) {
+            super(gson);
+        }
+
+        @Override
+        public <T> BodySubscriber<T> toObject(TypeRef<T> typeRef, Hints hints) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public <T> BodySubscriber<Supplier<T>> toDeferredObject(TypeRef<T> typeRef, Hints hints) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

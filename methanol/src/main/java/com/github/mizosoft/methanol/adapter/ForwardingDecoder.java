@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.adapter;
 
 import com.github.mizosoft.methanol.BodyAdapter;
@@ -30,37 +29,39 @@ import java.net.http.HttpResponse.BodySubscriber;
 import java.util.function.Supplier;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
-/** A {@link Decoder} that forwards calls to another. */
+/**
+ * A {@link Decoder} that forwards calls to another.
+ */
 public class ForwardingDecoder extends ForwardingBodyAdapter implements Decoder {
-  private final Decoder delegate;
 
-  protected ForwardingDecoder(Decoder delegate) {
-    this.delegate = delegate;
-  }
+    private final Decoder delegate;
 
-  @Override
-  protected BodyAdapter delegate() {
-    return delegate;
-  }
+    protected ForwardingDecoder(Decoder delegate) {
+        this.delegate = delegate;
+    }
 
-  @Override
-  public <T> BodySubscriber<T> toObject(TypeRef<T> typeRef, @Nullable MediaType mediaType) {
-    return delegate.toObject(typeRef, mediaType);
-  }
+    @Override
+    protected BodyAdapter delegate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public <T> BodySubscriber<T> toObject(TypeRef<T> typeRef, Hints hints) {
-    return delegate.toObject(typeRef, hints);
-  }
+    @Override
+    public <T> BodySubscriber<T> toObject(TypeRef<T> typeRef, @Nullable MediaType mediaType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public <T> BodySubscriber<Supplier<T>> toDeferredObject(
-      TypeRef<T> typeRef, @Nullable MediaType mediaType) {
-    return delegate.toDeferredObject(typeRef, mediaType);
-  }
+    @Override
+    public <T> BodySubscriber<T> toObject(TypeRef<T> typeRef, Hints hints) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public <T> BodySubscriber<Supplier<T>> toDeferredObject(TypeRef<T> typeRef, Hints hints) {
-    return delegate.toDeferredObject(typeRef, hints);
-  }
+    @Override
+    public <T> BodySubscriber<Supplier<T>> toDeferredObject(TypeRef<T> typeRef, @Nullable MediaType mediaType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public <T> BodySubscriber<Supplier<T>> toDeferredObject(TypeRef<T> typeRef, Hints hints) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

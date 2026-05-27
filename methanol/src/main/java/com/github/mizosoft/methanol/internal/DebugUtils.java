@@ -19,16 +19,15 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal;
 
 public class DebugUtils {
-  private DebugUtils() {}
 
-  @SuppressWarnings({"AssertWithSideEffects", "ConstantConditions", "AssignmentExpression"})
-  public static boolean isAssertionsEnabled() {
-    boolean b = false;
-    assert b = true; // This sets b to true if assertion is enabled.
-    return b;
-  }
+    private DebugUtils() {
+    }
+
+    @SuppressWarnings({ "AssertWithSideEffects", "ConstantConditions", "AssignmentExpression" })
+    public static boolean isAssertionsEnabled() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -19,11 +19,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal;
 
 import static java.lang.String.format;
-
 import com.google.errorprone.annotations.DoNotCall;
 import com.google.errorprone.annotations.FormatMethod;
 import com.google.errorprone.annotations.FormatString;
@@ -32,52 +30,43 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 public class Validate {
-  private Validate() {}
 
-  public static void requireArgument(boolean argIsValid, String msg) {
-    if (!argIsValid) {
-      throw new IllegalArgumentException(msg);
+    private Validate() {
     }
-  }
 
-  @FormatMethod
-  public static void requireArgument(
-      boolean argIsValid, @FormatString String msgFormat, @Nullable Object... args) {
-    if (!argIsValid) {
-      throw new IllegalArgumentException(format(msgFormat, args));
+    public static void requireArgument(boolean argIsValid, String msg) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  public static void requireState(boolean stateIsValid, String msg) {
-    if (!stateIsValid) {
-      throw new IllegalStateException(msg);
+    @FormatMethod
+    public static void requireArgument(boolean argIsValid, @FormatString String msgFormat, @Nullable Object... args) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @FormatMethod
-  public static void requireState(
-      boolean stateIsValid, @FormatString String msgFormat, @Nullable Object... args) {
-    if (!stateIsValid) {
-      throw new IllegalStateException(format(msgFormat, args));
+    public static void requireState(boolean stateIsValid, String msg) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** Copied from checker-framework's {@code NullnessUtil} to avoid a runtime dependency. */
-  @SuppressWarnings({
-    "nullness", // Nullness utilities are trusted regarding nullness.
-    "cast", // Casts look redundant if Nullness Checker is not run.
-    "NullAway",
-    "RedundantCast"
-  })
-  public static @EnsuresNonNull("#1") <T extends @Nullable Object> @NonNull T castNonNull(
-      @Nullable T ref) {
-    assert ref != null : "Misuse of castNonNull: called with a null argument";
-    return (@NonNull T) ref;
-  }
+    @FormatMethod
+    public static void requireState(boolean stateIsValid, @FormatString String msgFormat, @Nullable Object... args) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings({"TypeParameterUnusedInFormals", "unused"})
-  @DoNotCall("Always throws java.lang.UnsupportedOperationException")
-  public static <T> T TODO() {
-    throw new UnsupportedOperationException("not implemented");
-  }
+    /**
+     * Copied from checker-framework's {@code NullnessUtil} to avoid a runtime dependency.
+     */
+    @SuppressWarnings({ // Nullness utilities are trusted regarding nullness.
+    "nullness", // Casts look redundant if Nullness Checker is not run.
+    "cast", "NullAway", "RedundantCast" })
+    @EnsuresNonNull("#1")
+    @NonNull
+    public static <T extends @Nullable Object> T castNonNull(@Nullable T ref) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings({ "TypeParameterUnusedInFormals", "unused" })
+    @DoNotCall("Always throws java.lang.UnsupportedOperationException")
+    public static <T> T TODO() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

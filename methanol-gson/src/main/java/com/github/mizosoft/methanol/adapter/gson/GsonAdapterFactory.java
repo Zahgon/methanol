@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.adapter.gson;
 
 import com.github.mizosoft.methanol.BodyAdapter;
@@ -32,25 +31,35 @@ import com.google.gson.Gson;
  * BodyAdapter adapters}.
  */
 public class GsonAdapterFactory {
-  private GsonAdapterFactory() {}
 
-  /** Creates an encoder that uses a default {@code Gson} instance. */
-  public static Encoder createEncoder() {
-    return createEncoder(new Gson());
-  }
+    private GsonAdapterFactory() {
+    }
 
-  /** Creates an encoder that uses the given {@code Gson} instance. */
-  public static Encoder createEncoder(Gson gson) {
-    return new GsonAdapter.Encoder(gson);
-  }
+    /**
+     * Creates an encoder that uses a default {@code Gson} instance.
+     */
+    public static Encoder createEncoder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Creates a decoder that uses a default {@code Gson} instance. */
-  public static Decoder createDecoder() {
-    return createDecoder(new Gson());
-  }
+    /**
+     * Creates an encoder that uses the given {@code Gson} instance.
+     */
+    public static Encoder createEncoder(Gson gson) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Creates a decoder that uses the given {@code Gson} instance. */
-  public static Decoder createDecoder(Gson gson) {
-    return new GsonAdapter.Decoder(gson);
-  }
+    /**
+     * Creates a decoder that uses a default {@code Gson} instance.
+     */
+    public static Decoder createDecoder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Creates a decoder that uses the given {@code Gson} instance.
+     */
+    public static Decoder createDecoder(Gson gson) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

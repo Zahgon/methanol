@@ -19,11 +19,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package com.github.mizosoft.methanol.internal.cache;
 
 import static java.util.Objects.requireNonNull;
-
 import com.github.mizosoft.methanol.Methanol.Interceptor.Chain;
 import com.github.mizosoft.methanol.internal.concurrent.CancellationPropagatingFuture;
 import java.net.http.HttpRequest;
@@ -40,40 +38,34 @@ import org.checkerframework.checker.nullness.qual.Nullable;
  * and {@code interceptAsync}, which facilitates implementation and maintenance.
  */
 final class ChainAdapter {
-  private final Chain<Publisher<List<ByteBuffer>>> chain;
-  private final @Nullable Thread syncCallerThread;
 
-  private ChainAdapter(
-      Chain<Publisher<List<ByteBuffer>>> chain, @Nullable Thread syncCallerThread) {
-    this.chain = requireNonNull(chain);
-    this.syncCallerThread = syncCallerThread;
-  }
+    private final Chain<Publisher<List<ByteBuffer>>> chain;
 
-  CompletableFuture<HttpResponse<Publisher<List<ByteBuffer>>>> forward(HttpRequest request) {
-    if (syncCallerThread == null || syncCallerThread != Thread.currentThread()) {
-      return CancellationPropagatingFuture.of(chain.forwardAsync(request));
+    @Nullable
+    private final Thread syncCallerThread;
+
+    private ChainAdapter(Chain<Publisher<List<ByteBuffer>>> chain, @Nullable Thread syncCallerThread) {
+        this.chain = requireNonNull(chain);
+        this.syncCallerThread = syncCallerThread;
     }
 
-    try {
-      return CompletableFuture.completedFuture(chain.forward(request));
-    } catch (Throwable t) {
-      return CompletableFuture.failedFuture(t);
+    CompletableFuture<HttpResponse<Publisher<List<ByteBuffer>>>> forward(HttpRequest request) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  public boolean isAsync() {
-    return syncCallerThread == null;
-  }
+    public boolean isAsync() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public Chain<Publisher<List<ByteBuffer>>> chain() {
-    return chain;
-  }
+    public Chain<Publisher<List<ByteBuffer>>> chain() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static ChainAdapter async(Chain<Publisher<List<ByteBuffer>>> chain) {
-    return new ChainAdapter(chain, null);
-  }
+    static ChainAdapter async(Chain<Publisher<List<ByteBuffer>>> chain) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static ChainAdapter syncOnCaller(Chain<Publisher<List<ByteBuffer>>> chain) {
-    return new ChainAdapter(chain, Thread.currentThread());
-  }
+    static ChainAdapter syncOnCaller(Chain<Publisher<List<ByteBuffer>>> chain) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }
